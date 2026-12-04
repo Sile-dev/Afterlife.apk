@@ -3,38 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080b10">
-<title>AFTERLIFE — sile-dev</title>
+<meta name="theme-color" content="#080a0d">
+<title>AFTERLIFE — SILE-DEV</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="rotateNotice"><div class="rotate-card"><div class="rotate-icon">↻</div><h1>TURN YOUR DEVICE</h1><p>AFTERLIFE is designed to be played horizontally.</p><button id="landscapeBtn">PLAY IN LANDSCAPE</button></div></div>
-<div id="startScreen">
-  <div class="brand">AFTER<span>LIFE</span></div>
-  <div class="studio">AN OPEN-CITY STORY · SILE-DEV</div>
-  <p>YOUR CITY. YOUR RULES. YOUR NEXT MOVE.</p>
-  <button id="startBtn">ENTER THE CITY</button>
-  <small>OFFLINE SINGLE PLAYER</small>
+<div id="publisher" class="screen publisher">
+  <div class="publisher-mark">SILE<span>-DEV</span></div>
+  <div class="publisher-line"></div>
+  <div class="publisher-caption">PRESENTS</div>
 </div>
-<main id="game" hidden>
-  <canvas id="world"></canvas>
-  <header class="hud">
-    <div class="brand-small">AFTER<span>LIFE</span><small> / SILE-DEV</small></div>
-    <div class="stats"><span id="cash">₦2,500</span><span id="health">HEALTH 100%</span></div>
-    <button id="saveBtn" class="save">SAVE</button>
-  </header>
-  <section class="mission-box">
-    <div class="eyebrow">CURRENT OBJECTIVE</div>
-    <div id="mission">Explore the city and find your first contact.</div>
-    <div id="gangProgress">GANG REPUTATION 0 / 4</div>
-  </section>
-  <div id="toast"></div>
-  <div class="touch-ui">
-    <div id="stick"><div id="stickKnob"></div></div>
-    <div class="action-buttons"><button id="interactBtn">INTERACT</button><button id="attackBtn">ATTACK</button></div>
+
+<div id="title" class="screen title-screen hidden">
+  <div class="title-backdrop"></div><div class="title-shade"></div>
+  <div class="title-top"><span>AN OPEN-WORLD CRIME DRAMA</span><span> A SILE-DEV PRODUCTION</span></div>
+  <div class="title-content">
+    <div class="eyebrow">EVERY CITY HAS A DARK SIDE</div>
+    <h1>AFTER<span>LIFE</span></h1>
+    <div class="title-rule"></div>
+    <p>YOUR NAME. YOUR CITY. YOUR CONSEQUENCES.</p>
+    <button id="beginBtn" class="gold-button">ENTER THE CITY <b>→</b></button>
+    <small>OFFLINE • SINGLE PLAYER • LANDSCAPE EXPERIENCE</small>
   </div>
-  <div class="desktop-help">WASD / ARROWS MOVE · E INTERACT · SPACE ATTACK</div>
+  <div class="title-bottom"><span>© SILE-DEV</span><span>THE STREETS REMEMBER</span><span>V. 0.2 — CITY BUILD</span></div>
+</div>
+
+<div id="characterScreen" class="screen character-screen hidden">
+  <div class="character-panel">
+    <div class="eyebrow">BEFORE THE CITY KNOWS YOUR NAME</div>
+    <h2>CREATE YOUR CHARACTER</h2>
+    <p class="muted">Choose your character. Your story starts here.</p>
+    <div class="choice-label">01 / SELECT GENDER</div>
+    <div class="gender-row">
+      <button class="choice-card selected" data-gender="male"><span class="silhouette">♂</span><b>MALE</b></button>
+      <button class="choice-card" data-gender="female"><span class="silhouette">♀</span><b>FEMALE</b></button>
+    </div>
+    <div class="choice-label">02 / STARTING OUTFIT <small>10 STREET LOOKS</small></div>
+    <div id="outfitGrid" class="outfit-grid"></div>
+    <button id="startGameBtn" class="gold-button wide">START AFTERLIFE →</button>
+  </div>
+</div>
+
+<main id="game" class="hidden">
+  <canvas id="world" aria-label="AFTERLIFE open city game"></canvas>
+  <div class="hud-top">
+    <div class="brand"><strong>AFTERLIFE</strong><small>SILE-DEV</small></div>
+    <div class="stats"><span id="cash">₦2,500</span><span>HEALTH <b id="health">100</b>%</span><span class="wanted" id="wanted">◇◇◇◇◇</span></div>
+    <button id="saveBtn" class="save-button">SAVE</button>
+  </div>
+  <section class="objective">
+    <div class="eyebrow">CURRENT OBJECTIVE</div>
+    <div id="objectiveText">Find THE VULTURES and complete a task to earn their respect.</div>
+    <div class="rep-line">GANG REPUTATION <b id="rep">0 / 4</b></div>
+  </section>
+  <div class="minimap-wrap"><canvas id="minimap" width="150" height="150"></canvas><span>VESPUCCI DISTRICT</span></div>
+  <div class="controls">
+    <div id="joystick" class="joystick"><div class="stick"></div></div>
+    <div class="action-buttons">
+      <button id="interactBtn">INTERACT</button>
+      <button id="attackBtn">ATTACK</button>
+      <button id="driveBtn" class="small-action">ENTER / EXIT VEHICLE</button>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <div id="missionModal" class="modal hidden">
+    <div class="modal-card"><div class="eyebrow">STREET CONTACT</div><h3 id="modalTitle">THE VULTURES</h3><p id="modalText">Earn respect by proving yourself.</p><button id="modalAction" class="gold-button wide">ACCEPT TASK</button><button id="modalClose" class="text-button">CLOSE</button></div>
+  </div>
+  <div id="pauseMenu" class="modal hidden">
+    <div class="modal-card"><div class="eyebrow">AFTERLIFE</div><h3>PAUSED</h3><p>Your city progress is saved on this device.</p><button id="resumeBtn" class="gold-button wide">RETURN TO CITY</button><button id="savePauseBtn" class="text-button">SAVE GAME</button></div>
+  </div>
+  <button id="pauseBtn" class="pause-button">Ⅱ</button>
 </main>
 <script src="game.js"></script>
 </body>
