@@ -1,80 +1,894 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080a0d">
-<title>AFTERLIFE — SILE-DEV</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08090b"><meta name="description" content="AFTERLIFE — offline single-player open-world city simulation by SILE-DEV."><title>AFTERLIFE | SILE-DEV</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090b;color:#fff;font-family:Arial,sans-serif}button{font:inherit;cursor:pointer}
+#gameCanvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#29221d 0,#101114 42%,#050607 100%);padding:18px}
+.hidden{display:none!important}.card{width:min(900px,100%);max-height:94vh;overflow:auto;background:#101114ed;border:1px solid #39332a;border-radius:18px;padding:clamp(18px,4vw,32px);box-shadow:0 20px 70px #000b}
+.brand{text-align:center;color:#c6a45d;letter-spacing:5px;font-size:11px}.logo{text-align:center;font-weight:900;letter-spacing:7px;font-size:clamp(36px,8vw,66px);margin:9px 0}.tagline{text-align:center;color:#aaa;font-size:13px;margin:0 0 22px}
+h2{text-align:center;font-size:21px;margin:18px 0}.genderGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:500px;margin:20px auto}
+.countryGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.country{background:#191a1c;color:#fff;border:1px solid #383838;border-radius:12px;padding:16px 8px;min-height:105px}.country .flag{font-size:32px;display:block;margin-bottom:8px}.country strong{font-size:12px}.country.selected{border-color:#d0ad62;background:#2a2418;box-shadow:0 0 0 1px #d0ad62}.cityGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px auto;max-width:620px}.city{padding:17px 12px;background:#191a1c;color:#fff;border:1px solid #383838;border-radius:11px;text-align:left}.city strong{display:block;font-size:14px}.city small{display:block;color:#aaa;margin-top:5px;font-size:10px}.city.selected{border-color:#d0ad62;background:#2a2418}
+.gender{padding:23px 8px;background:#1a1a1a;color:white;border:1px solid #444;border-radius:13px;font-size:18px}.gender span{display:block;font-size:42px;margin-bottom:8px}.gender:active,.gender:hover{border-color:#c6a45d}
+.topline{display:flex;justify-content:space-between;align-items:center;color:#aaa;font-size:12px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.outfit{background:#191a1c;color:#fff;border:1px solid #383838;border-radius:11px;padding:9px 6px;min-width:0}.outfit.selected{border-color:#d0ad62;background:#2a2418;box-shadow:0 0 0 1px #d0ad62}.avatar{height:75px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:linear-gradient(140deg,#343434,#121212);font-size:42px;margin-bottom:8px}.outfit strong{display:block;font-size:11px}.outfit small{display:block;color:#aaa;font-size:9px;margin-top:4px}
+.primary,.secondary{padding:12px 20px;border-radius:9px;border:1px solid #c6a45d}.primary{background:#c6a45d;color:#111;font-weight:bold}.primary:disabled{opacity:.35}.secondary{background:#181818;color:#eee;border-color:#555}.actions{display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap}.note{text-align:center;color:#888;font-size:11px;margin-top:15px}
+#splash{background:radial-gradient(ellipse at center,#2b211a 0,#111 45%,#030303 100%);overflow:hidden;text-align:center}
+.smoke{position:absolute;width:65vw;height:65vw;max-width:700px;max-height:700px;border-radius:50%;background:#777;filter:blur(70px);opacity:.08;animation:drift 7s infinite alternate}
+@keyframes drift{to{transform:translate(60px,-25px) scale(1.2);opacity:.14}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;animation:gunflash 4s infinite}@keyframes gunflash{0%,18%,20%,56%,58%,100%{opacity:0}19%,57%{opacity:.16}}
+.splashText{position:relative;z-index:1}.splashText .studio{letter-spacing:6px;color:#c7a65d;font-size:12px}.splashText h1{font-size:clamp(48px,12vw,100px);letter-spacing:7px;margin:20px 0;text-shadow:0 5px 30px #000}.splashText p{color:#aaa;letter-spacing:2px;font-size:12px}
+.loadWrap{width:min(340px,75vw);height:5px;background:#333;margin:30px auto 10px;border-radius:9px;overflow:hidden}.loadBar{height:100%;width:0;background:#c6a45d;transition:width .2s}.loadLabel{font-size:11px;color:#aaa;letter-spacing:2px}
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}.hudTop{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}.pill{background:#08090bd9;border:1px solid #ffffff26;border-radius:9px;padding:9px 12px;font-size:11px;letter-spacing:1px}
+#hint{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:#08090bcc;padding:8px 12px;border-radius:8px;color:#ddd;font-size:11px;white-space:nowrap}
+.controls{position:absolute;bottom:20px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}
+.pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px;gap:5px}.pad button,.actionBtn{background:#101216cc;border:1px solid #ffffff55;color:#fff;border-radius:10px;font-size:18px;touch-action:none}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.rightControls{display:flex;flex-direction:column;gap:8px}.actionBtn{padding:12px 14px;font-size:11px;letter-spacing:1px}.combatControls{position:absolute;right:15px;bottom:150px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}.combatBtn{background:#251412e8;border:1px solid #d56b51;color:#fff;border-radius:12px;padding:13px 16px;font-size:11px;font-weight:bold;letter-spacing:1px;box-shadow:0 4px 18px #0008}.combatBtn.fire{background:#6e2119e8;border-color:#ff9a70}.combatBtn:active{transform:scale(.96)}#combatStatus{position:absolute;top:108px;left:12px;background:#08090bd9;border:1px solid #ffffff35;border-radius:9px;padding:8px 10px;font-size:10px;letter-spacing:1px;color:#f2d3a0}#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;color:#fff9;text-shadow:0 1px 5px #000;display:none}.gangPanel{position:absolute;left:12px;bottom:155px;width:min(245px,43vw);max-height:42vh;overflow:auto;pointer-events:auto;background:#090b0ddd;border:1px solid #c6a45d88;border-radius:12px;padding:10px}.gangPanel h3{margin:0 0 7px;color:#d7b66b;font-size:11px;letter-spacing:1.5px}.gangPanel p{font-size:10px;color:#ddd;margin:5px 0 9px;line-height:1.35}.gangPanel button{display:block;width:100%;margin:5px 0;padding:8px 7px;border-radius:7px;background:#1c1d20;border:1px solid #6c5a37;color:#fff;font-size:10px;text-align:left}.gangPanel button:active{background:#45351d}.gangStats{font-size:10px;color:#d6c49c;margin:6px 0}.dealerGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.dealerCar{background:#191a1c;border:1px solid #45413a;border-radius:12px;padding:12px;min-width:0}.dealerCar .carIcon{font-size:32px}.dealerCar strong{display:block;font-size:12px;margin:7px 0 4px}.dealerCar small{display:block;color:#aaa;font-size:10px;line-height:1.4}.dealerCar button{width:100%;margin-top:10px;padding:9px 7px;border:1px solid #c6a45d;border-radius:8px;background:#c6a45d;color:#111;font-weight:bold;font-size:10px}.dealerCar button:disabled{opacity:.45}.dealerTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dealerTabs button{padding:9px 14px;border:1px solid #5b503b;background:#191a1c;color:#fff;border-radius:8px}.dealerTabs button.active{background:#c6a45d;color:#111}.dealerBalance{text-align:center;color:#d7b66b;font-weight:bold;margin:8px 0}.dealerEmpty{text-align:center;color:#aaa;padding:25px}.econGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.econItem{background:#191a1c;border:1px solid #45413a;border-radius:12px;padding:12px}.econItem strong{display:block;margin:5px 0;font-size:13px}.econItem small{color:#aaa;line-height:1.45;display:block}.econItem button{margin-top:10px;width:100%;padding:9px;border:1px solid #c6a45d;border-radius:8px;background:#c6a45d;color:#111;font-weight:bold;font-size:10px}.econStatus{text-align:center;color:#d7b66b;font-weight:bold;margin:10px 0}.propertyHero{padding:14px;border:1px solid #6c5a37;border-radius:12px;background:linear-gradient(135deg,#28231a,#141517);margin:12px 0;color:#d7b66b}.propertyItem{background:#191a1c;border:1px solid #45413a;border-radius:12px;padding:12px}.propertyItem .propertyIcon{font-size:30px}.propertyItem strong{display:block;margin:6px 0}.propertyItem small{display:block;color:#aaa;line-height:1.5}.propertyItem button{width:100%;margin-top:9px;padding:9px;border:1px solid #c6a45d;border-radius:8px;background:#c6a45d;color:#111;font-weight:bold;font-size:10px}.propertyItem button:disabled{opacity:.45}.homeInteriorPanel{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(430px,94vw);background:#090b0ded;border:1px solid #c6a45d;border-radius:13px;padding:10px;z-index:8;pointer-events:auto}.homePanelHead{display:flex;justify-content:space-between;align-items:center;color:#d7b66b;font-size:12px;letter-spacing:1px}.homePanelHead button,.homeActions button{background:#202124;border:1px solid #74603b;color:#fff;border-radius:8px;padding:8px;font-size:10px}.homeActions{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.homeActions button{flex:1 1 30%;min-width:105px}.homeInteriorPanel #interiorMessage{font-size:10px;color:#ddd;line-height:1.4}.districtGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.districtCard{background:#191a1c;border:1px solid #514632;border-radius:12px;padding:14px;text-align:left}.districtCard strong{display:block;color:#e1c17c;margin:5px 0}.districtCard small{display:block;color:#aaa;line-height:1.45}.districtCard button{width:100%;margin-top:10px;padding:10px;border:1px solid #c6a45d;border-radius:8px;background:#c6a45d;color:#111;font-weight:bold;font-size:10px}.econActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.econActions button{padding:9px 12px;border:1px solid #5b503b;background:#191a1c;color:#fff;border-radius:8px}@media(max-width:650px){.dealerGrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.countryGrid{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}.avatar{height:66px}.outfit{padding:8px}.card{padding:16px}.logo{letter-spacing:4px}.pill{font-size:10px;padding:8px}}
+
+#cityLifePanel{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(330px,42vw);padding:8px;background:#08090be8;border:1px solid #c6a45d88;border-radius:11px;pointer-events:auto;text-align:center;z-index:4}#cityLifeStatus{font-size:10px;color:#e8d6ac;letter-spacing:.6px;margin-bottom:6px}.cityLifeActions{display:flex;gap:5px}.cityLifeActions button{flex:1;padding:9px 5px;border:1px solid #79623a;border-radius:7px;background:#222;color:#fff;font-size:9px;font-weight:bold}.cityLifeActions button:disabled{opacity:.32}@media(max-width:650px){#cityLifePanel{bottom:122px;width:min(290px,46vw);left:54%;padding:6px}.cityLifeActions button{font-size:8px;padding:8px 3px}.gangPanel{bottom:185px;max-height:32vh}.combatControls{bottom:165px}}
+
+.phPlaceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.phPlace{background:#191a1c;border:1px solid #514632;border-radius:12px;padding:13px}.phPlace strong{display:block;color:#e1c17c;margin:5px 0}.phPlace small{display:block;color:#aaa;line-height:1.45}.phPlace button{width:100%;margin-top:9px;padding:10px;border:1px solid #c6a45d;border-radius:8px;background:#c6a45d;color:#111;font-weight:bold;font-size:10px}.phInteriorPanel{position:fixed;z-index:8;top:12px;left:50%;transform:translateX(-50%);width:min(440px,94vw);padding:12px;background:#090b0ded;border:1px solid #c6a45d;border-radius:13px;pointer-events:auto}.phInteriorPanel strong{color:#d7b66b;font-size:12px;letter-spacing:1px}.phInteriorPanel p{font-size:11px;color:#ddd;line-height:1.4;margin:8px 0}.phInteriorPanel .homeActions button{min-width:105px}@media(max-width:600px){.phPlaceGrid{grid-template-columns:1fr}.gangPanel{max-height:35vh}}
+
+#socialScreen .socialGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.socialCard{background:#191a1c;border:1px solid #514632;border-radius:12px;padding:12px}.socialCard strong{display:block;color:#e1c17c;margin:4px 0}.socialCard small{display:block;color:#aaa;line-height:1.45}.socialCard button{width:100%;margin-top:7px;padding:9px;border:1px solid #c6a45d;border-radius:8px;background:#c6a45d;color:#111;font-weight:bold;font-size:10px}.socialTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.socialTabs button{padding:9px 13px;border:1px solid #5b503b;background:#191a1c;color:#fff;border-radius:8px}.socialTabs button.active{background:#c6a45d;color:#111}.socialStatus{text-align:center;color:#d7b66b;font-size:12px;margin:8px 0}
+#multiplayerScreen .mpGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#multiplayerScreen .mpPanel{background:#191a1c;border:1px solid #514632;border-radius:12px;padding:13px;min-width:0}
+#multiplayerScreen label{display:block;color:#d7b66b;font-size:10px;letter-spacing:1px;margin:8px 0 5px}
+#multiplayerScreen input{width:100%;padding:11px;border-radius:8px;border:1px solid #555;background:#0d0f12;color:#fff;outline:none}
+#multiplayerScreen button{padding:10px 12px;border:1px solid #c6a45d;border-radius:8px;background:#c6a45d;color:#111;font-weight:bold;font-size:11px;margin:5px 4px 0 0}
+#multiplayerScreen button.secondary{background:#202124;color:#fff;border-color:#555}
+#mpStatus{padding:10px;border-radius:8px;background:#0b0d0f;color:#d7b66b;font-size:11px;margin-top:10px;line-height:1.45}
+#mpPlayers,#mpChatLog{max-height:190px;overflow:auto;background:#0b0d0f;border-radius:8px;padding:8px;font-size:11px;color:#ddd;line-height:1.55}
+#mpChatLog{height:150px}
+.mpOnline{color:#8de0a3}.mpOffline{color:#ff9b87}
+@media(max-width:650px){#multiplayerScreen .mpGrid{grid-template-columns:1fr}#multiplayerScreen .card{max-height:92vh}.gangPanel{max-height:35vh}}
+@media(max-width:600px){#socialScreen .socialGrid{grid-template-columns:1fr}}
+
+/* AFTERLIFE landscape simulation presentation */
+#rotateNotice{display:none;position:fixed;inset:0;z-index:30;background:#08090b;color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:12px;font-weight:900;letter-spacing:2px}
+#rotateNotice small{font-size:12px;color:#aaa;font-weight:400;letter-spacing:.5px;padding:0 24px}
+.rotateIcon{font-size:58px;color:#c6a45d;animation:rotatePulse 1.8s infinite}
+@keyframes rotatePulse{50%{transform:rotate(90deg)}}
+#hud .hudTop{top:14px;left:16px;right:auto;justify-content:flex-start}
+#hud .pill{background:#08090bdc;border:1px solid #ffffff42;border-radius:24px;padding:9px 15px;font-size:clamp(10px,1.1vw,15px);font-weight:800;letter-spacing:.5px;text-shadow:0 1px 2px #000}
+#simStats{min-width:190px;text-align:center}
+#hint{top:12px;left:50%;font-size:10px;opacity:.0;pointer-events:none}
+#miniMapWrap{position:absolute;right:18px;top:16px;width:clamp(88px,13vw,172px);aspect-ratio:1;border-radius:50%;background:#101114e8;border:4px solid #555;box-shadow:0 3px 15px #000a;overflow:hidden}
+#miniMap{width:100%;height:100%;display:block}
+#miniMapWrap span{position:absolute;z-index:2;top:1px;left:50%;transform:translateX(-50%);font-weight:900;font-size:13px;text-shadow:0 1px 3px #000}
+#miniMapWrap b{position:absolute;right:4px;bottom:4px;color:#8be34f;font-size:22px;text-shadow:0 1px 3px #000}
+#combatStatus{top:62px;left:16px;background:#08090bbd;border-radius:20px;padding:7px 12px}
+#vehicleStatus{top:62px!important;left:16px!important}
+#crosshair{display:none}
+.gangPanel{display:none;left:auto;right:16px;top:90px;bottom:auto;width:min(300px,45vw);max-height:70vh;z-index:8}
+#hud.menu-open .gangPanel{display:block}
+.controls{left:18px;right:18px;bottom:18px;align-items:flex-end}
+.pad{width:clamp(110px,15vw,170px);height:clamp(110px,15vw,170px);border-radius:50%;position:relative;display:block;background:#101216a8;border:3px solid #ffffff48;box-shadow:0 4px 18px #0008}
+.pad button{position:absolute;width:31%;height:31%;border-radius:50%;background:#ffffff25;border:1px solid #ffffff50;font-size:clamp(13px,2vw,22px)}
+.pad .up{left:34.5%;top:3%}.pad .down{left:34.5%;bottom:3%}.pad .left{left:3%;top:34.5%}.pad .right{right:3%;top:34.5%}
+.rightControls{display:flex;flex-direction:row;align-items:flex-end;gap:9px}
+.actionBtn{width:clamp(64px,8vw,108px);height:clamp(64px,8vw,108px);border-radius:50%;padding:7px;background:#101216c9;border:2px solid #ffffff55;font-weight:900;font-size:clamp(9px,1.15vw,13px);line-height:1.2;box-shadow:0 4px 18px #0008}
+.actionBtn.menuBtn{width:clamp(54px,6vw,82px);height:clamp(54px,6vw,82px)}
+.combatControls{right:18px;bottom:clamp(105px,15vw,175px);display:flex;flex-direction:column;gap:8px}
+.combatBtn{border-radius:50%;width:clamp(68px,8.5vw,112px);height:clamp(68px,8.5vw,112px);padding:6px;font-size:clamp(9px,1.1vw,13px);background:#101216c9;border:2px solid #ffffff55}
+.combatBtn.attackBtn{background:#171717dc;border-color:#ffffff66;font-size:clamp(12px,1.5vw,18px)}
+.combatBtn.fire,.combatBtn:nth-child(3),.combatBtn:nth-child(4){display:none}
+#cityLifePanel{display:none}
+#hud .hudTop,#miniMapWrap,#combatStatus,#vehicleStatus,#controls,#gangPanel,#crosshair{user-select:none}
+@media (orientation:portrait) and (max-width:900px){#rotateNotice{display:flex}#gameCanvas,#hud{visibility:hidden}}
+@media (orientation:landscape) and (max-height:520px){
+ .hudTop{top:7px!important;left:9px!important}.pill{padding:6px 10px!important}
+ #miniMapWrap{top:7px;right:9px;width:86px}
+ .controls{bottom:8px;left:9px;right:9px}
+ .pad{width:104px;height:104px}
+ .actionBtn{width:58px;height:58px;font-size:9px}
+ .actionBtn.menuBtn{width:50px;height:50px}
+ .combatControls{right:9px;bottom:75px}
+ .combatBtn{width:60px;height:60px;font-size:9px}
+ #combatStatus{top:44px;left:9px}
+ #hint{display:none}
+}
+
+</style>
 </head>
 <body>
-<div id="publisher" class="screen publisher">
-  <div class="publisher-mark">SILE<span>-DEV</span></div>
-  <div class="publisher-line"></div>
-  <div class="publisher-caption">PRESENTS</div>
-</div>
+<div id="rotateNotice"><div class="rotateIcon">↻</div><strong>ROTATE YOUR DEVICE</strong><small>AFTERLIFE is designed to be played horizontally.</small></div><canvas id="gameCanvas"></canvas>
 
-<div id="title" class="screen title-screen hidden">
-  <div class="title-backdrop"></div><div class="title-shade"></div>
-  <div class="title-top"><span>AN OPEN-WORLD CRIME DRAMA</span><span> A SILE-DEV PRODUCTION</span></div>
-  <div class="title-content">
-    <div class="eyebrow">EVERY CITY HAS A DARK SIDE</div>
-    <h1>AFTER<span>LIFE</span></h1>
-    <div class="title-rule"></div>
-    <p>YOUR NAME. YOUR CITY. YOUR CONSEQUENCES.</p>
-    <button id="beginBtn" class="gold-button">ENTER THE CITY <b>→</b></button>
-    <small>OFFLINE • SINGLE PLAYER • LANDSCAPE EXPERIENCE</small>
-  </div>
-  <div class="title-bottom"><span>© SILE-DEV</span><span>THE STREETS REMEMBER</span><span>V. 0.2 — CITY BUILD</span></div>
-</div>
+<section id="splash" class="overlay">
+ <div class="smoke"></div><div class="flash"></div>
+ <div class="splashText"><div class="studio">SILE-DEV PRESENTS</div><h1>AFTERLIFE</h1><p>YOUR CITY. YOUR RULES. YOUR STORY.</p>
+ <div class="loadWrap"><div id="loadBar" class="loadBar"></div></div><div id="loadLabel" class="loadLabel">LOADING WORLD 0%</div></div>
+</section>
 
-<div id="characterScreen" class="screen character-screen hidden">
-  <div class="character-panel">
-    <div class="eyebrow">BEFORE THE CITY KNOWS YOUR NAME</div>
-    <h2>CREATE YOUR CHARACTER</h2>
-    <p class="muted">Choose your character. Your story starts here.</p>
-    <div class="choice-label">01 / SELECT GENDER</div>
-    <div class="gender-row">
-      <button class="choice-card selected" data-gender="male"><span class="silhouette">♂</span><b>MALE</b></button>
-      <button class="choice-card" data-gender="female"><span class="silhouette">♀</span><b>FEMALE</b></button>
-    </div>
-    <div class="choice-label">02 / STARTING OUTFIT <small>10 STREET LOOKS</small></div>
-    <div id="outfitGrid" class="outfit-grid"></div>
-    <button id="startGameBtn" class="gold-button wide">START AFTERLIFE →</button>
-  </div>
-</div>
+<section id="genderScreen" class="overlay hidden"><div class="card"><div class="brand">SILE-DEV PRESENTS</div><div class="logo">AFTERLIFE</div><p class="tagline">Your city. Your rules. Your story.</p><h2>Choose your character</h2><div class="genderGrid">
+<button class="gender" onclick="chooseGender('Male')"><span>👨</span>MALE</button><button class="gender" onclick="chooseGender('Female')"><span>👩</span>FEMALE</button></div><p class="note">Your gender determines the character model and starting outfit collection.</p></div></section>
 
-<main id="game" class="hidden">
-  <canvas id="world" aria-label="AFTERLIFE open city game"></canvas>
-  <div class="hud-top">
-    <div class="brand"><strong>AFTERLIFE</strong><small>SILE-DEV</small></div>
-    <div class="stats"><span id="cash">₦2,500</span><span>HEALTH <b id="health">100</b>%</span><span class="wanted" id="wanted">◇◇◇◇◇</span></div>
-    <button id="saveBtn" class="save-button">SAVE</button>
-  </div>
-  <section class="objective">
-    <div class="eyebrow">CURRENT OBJECTIVE</div>
-    <div id="objectiveText">Find THE VULTURES and complete a task to earn their respect.</div>
-    <div class="rep-line">GANG REPUTATION <b id="rep">0 / 4</b></div>
-  </section>
-  <div class="minimap-wrap"><canvas id="minimap" width="150" height="150"></canvas><span>VESPUCCI DISTRICT</span></div>
-  <div class="controls">
-    <div id="joystick" class="joystick"><div class="stick"></div></div>
-    <div class="action-buttons">
-      <button id="interactBtn">INTERACT</button>
-      <button id="attackBtn">ATTACK</button>
-      <button id="driveBtn" class="small-action">ENTER / EXIT VEHICLE</button>
-    </div>
-  </div>
-  <div id="toast" class="toast"></div>
-  <div id="missionModal" class="modal hidden">
-    <div class="modal-card"><div class="eyebrow">STREET CONTACT</div><h3 id="modalTitle">THE VULTURES</h3><p id="modalText">Earn respect by proving yourself.</p><button id="modalAction" class="gold-button wide">ACCEPT TASK</button><button id="modalClose" class="text-button">CLOSE</button></div>
-  </div>
-  <div id="pauseMenu" class="modal hidden">
-    <div class="modal-card"><div class="eyebrow">AFTERLIFE</div><h3>PAUSED</h3><p>Your city progress is saved on this device.</p><button id="resumeBtn" class="gold-button wide">RETURN TO CITY</button><button id="savePauseBtn" class="text-button">SAVE GAME</button></div>
-  </div>
-  <button id="pauseBtn" class="pause-button">Ⅱ</button>
-</main>
-<script src="game.js"></script>
-</body>
-</html>
+<section id="outfitScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="backGender()">← BACK</button><span id="genderLabel"></span></div><h2>Choose your starting outfit</h2><p class="tagline">10 free starter looks. The order is shuffled for every new character.</p><div id="outfitGrid" class="grid"></div><div class="actions"><button id="confirmBtn" class="primary" disabled onclick="confirmCharacter()">CONTINUE</button></div><p class="note">More clothing can be unlocked or purchased later in AFTERLIFE.</p></div></section>
+
+<section id="countryScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="show('outfitScreen')">← BACK</button><span>WORLD SELECTION • 01 / 02</span></div><div class="brand">CHOOSE YOUR STARTING COUNTRY</div><h2>Where will your story begin?</h2><p class="tagline">All eight countries are available from launch.</p><div id="countryGrid" class="countryGrid"></div><div class="actions"><button id="countryContinue" class="primary" disabled onclick="openCitySelection()">CONTINUE</button></div></div></section>
+<section id="cityScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="show('countryScreen')">← COUNTRIES</button><span>WORLD SELECTION • 02 / 02</span></div><div class="brand" id="cityCountryLabel">SELECT A CITY</div><h2>Choose your starting city</h2><p class="tagline">Your story will begin in the city you select.</p><div id="cityGrid" class="cityGrid"></div><div class="actions"><button id="cityContinue" class="primary" disabled onclick="confirmStartingLocation()">CONFIRM LOCATION</button></div></div></section>
+<section id="readyScreen" class="overlay hidden"><div class="card" style="max-width:520px;text-align:center"><div class="brand">CHARACTER & LOCATION CONFIRMED</div><div id="readyEmoji" style="font-size:76px;margin:15px">🧍</div><h2 id="readyName">Your character is ready</h2><p id="readyInfo" class="tagline"></p><p id="readyLocation" class="tagline"></p><button class="primary" onclick="startWorld()">ENTER AFTERLIFE</button></div></section>
+
+<div id="hud"><div class="hudTop"><div class="pill" id="locationHud">PORT HARCOURT</div><div class="pill" id="simStats">HP 100&nbsp; | &nbsp;₦3,000,000</div></div><div id="miniMapWrap"><span>N</span><canvas id="miniMap" width="180" height="180"></canvas><b>⌂</b></div><div id="hint">16 vehicles available • Find one and enter to drive</div><div id="combatStatus">HEALTH 100 • AMMO 30</div><div id="wantedStatus" style="position:absolute;top:145px;right:12px;background:#08090bd9;border:1px solid #ffffff35;border-radius:9px;padding:8px 10px;font-size:11px;color:#ffd36a;letter-spacing:1px">WANTED ☆☆☆☆☆</div><div id="vehicleStatus" style="position:absolute;top:145px;left:12px;background:#08090bd9;border:1px solid #ffffff35;border-radius:9px;padding:8px 10px;font-size:10px;color:#d8e7ee;display:none">VEHICLE • 0 KM/H</div><div id="crosshair">+</div><div class="gangPanel" id="gangPanel"><h3>CREW & TERRITORY</h3><div class="gangStats" id="gangStats">REP 0 • CASH ₦0 • CREW 1</div><p id="missionText">Choose a gang mission to begin building your reputation.</p><button onclick="startMission(0)">MISSION 01 · PROTECT MILE 1</button><button onclick="startMission(1)">MISSION 02 · DOCKSIDE SHOWDOWN</button><button onclick="startMission(2)">MISSION 03 · TAKE THE BLOCK</button><button onclick="recruitGangMember()">＋ RECRUIT CREW MEMBER · ₦500</button><button onclick="openDealer()">🚘 OPEN CAR DEALERSHIP / GARAGE</button><button onclick="openEconomy()">💼 JOBS & BUSINESSES</button><button onclick="openProperties()">🏠 HOUSES & APARTMENTS</button><button onclick="openAirport()">✈️ AIRPORT & INTERNATIONAL FLIGHTS</button><button onclick="openDistrictMap()">🗺 CITY MAP & DISTRICTS</button><button onclick="openPHGuide()">📍 PORT HARCOURT LANDMARKS & INTERIORS</button><button onclick="openSocial()">❤ SOCIAL LIFE & RELATIONSHIPS</button></div><div class="combatControls"><button class="combatBtn attackBtn" onclick="meleeAttack()">ATTACK</button><button class="combatBtn fire" id="fireBtn">FIRE</button><button class="combatBtn" onclick="reloadWeapon()">RELOAD</button><button class="combatBtn" onclick="startGangClash()">GANG CLASH</button></div>
+<div class="controls"><div class="pad"><button class="up" data-move="forward">▲</button><button class="left" data-move="left">◀</button><button class="down" data-move="back">▼</button><button class="right" data-move="right">▶</button></div><div class="rightControls"><button class="actionBtn sprintBtn" id="sprintBtn">HOLD TO<br>SPRINT</button><button class="actionBtn" id="vehicleBtn" onclick="toggleVehicle()">ENTER /<br>EXIT CAR</button><button class="actionBtn menuBtn" id="menuToggle">MENU</button></div></div><div id="cityLifePanel"><div id="cityLifeStatus">CITY LIFE • Explore the streets</div><div class="cityLifeActions"><button id="talkNpcBtn" onclick="interactCity('talk')" disabled>TALK</button><button id="shopCityBtn" onclick="interactCity('shop')" disabled>SHOP</button><button id="foodCityBtn" onclick="interactCity('food')" disabled>RESTAURANT</button></div></div></div>
+
+
+<section id="socialScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="closeSocial()">← BACK TO CITY</button><span>AFTERLIFE SOCIAL LIFE</span></div><div class="brand" style="margin-top:14px">PEOPLE • CONNECTIONS • YOUR STORY</div><h2>Friends & Relationships</h2><p class="tagline">Build friendships with people around your city. Your connections are saved on this device.</p><div class="socialTabs"><button id="socialPeopleTab" class="active" onclick="renderSocial('people')">CITY PEOPLE</button><button id="socialFamilyTab" onclick="renderSocial('family')">FAMILY</button><button id="socialFriendsTab" onclick="renderSocial('friends')">MY FRIENDS</button></div><div id="socialBalance" class="socialStatus">WALLET: ₦0</div><div id="socialGrid" class="socialGrid"></div><p id="socialMessage" class="note">Talk to residents, give thoughtful gifts and invite people to spend time with you.</p></div></section>
+
+<section id="districtMapScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="closeDistrictMap()">← BACK TO CITY</button><span>AFTERLIFE CITY GUIDE</span></div><div class="brand" style="margin-top:14px">EXPLORE YOUR CITY</div><h2 id="districtMapTitle">City districts</h2><p class="tagline">A connected prototype map with four explorable zones. Choose a district to travel there.</p><div id="districtGrid" class="districtGrid"></div><p class="note">Districts are connected by roads in the world. Fast travel is provided for testing.</p></div></section>
+<section id="phGuideScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="closePHGuide()">← BACK TO CITY</button><span>RIVERS STATE • NIGERIA</span></div><div class="brand" style="margin-top:14px">AFTERLIFE CITY EXPERIENCES</div><h2>PORT HARCOURT EXPLORER</h2><p class="tagline">Visit local-inspired landmarks, explore business interiors and take on city activities.</p><div id="phPlaceGrid" class="phPlaceGrid"></div><p id="phGuideStatus" class="note">Explore the city and discover its locations.</p></div></section>
+<div id="phInteriorPanel" class="phInteriorPanel hidden"><div style="display:flex;justify-content:space-between;align-items:center"><strong id="phInteriorTitle">CITY INTERIOR</strong><button class="secondary" onclick="exitPHInterior()">EXIT ↗</button></div><p id="phInteriorText">Explore this location.</p><div class="homeActions" id="phInteriorActions"></div></div>
+<section id="economyScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="closeEconomy()">← BACK TO CITY</button><span>SILE CITY ECONOMY</span></div><div class="brand" style="margin-top:14px">WORK • EARN • BUILD</div><h2>Jobs & Businesses</h2><div id="economyBalance" class="econStatus">WALLET: ₦0</div><h3>Available work</h3><div id="jobsGrid" class="econGrid"></div><h3 style="margin-top:22px">Own a business</h3><div id="businessGrid" class="econGrid"></div><div class="econActions" style="margin-top:14px"><button onclick="collectBusinessIncome()">COLLECT BUSINESS INCOME</button></div><p id="businessStatus" class="note">Business income accumulates while you play and is saved on this device.</p></div></section>
+<section id="propertyScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="closeProperties()">← BACK TO CITY</button><span>AFTERLIFE REAL ESTATE</span></div><div class="brand" style="margin-top:14px">FIND YOUR PLACE • BUILD YOUR LEGACY</div><h2>Houses & Apartments</h2><div id="propertyBalance" class="econStatus">WALLET: ₦0</div><div class="propertyHero" id="homeStatus">NO HOME SELECTED • Buy a property and set it as your home.</div><div id="propertyGrid" class="econGrid"></div><div class="econActions" style="margin-top:14px"><button onclick="visitHome()">VISIT MY HOME</button><button onclick="restAtHome()">REST & RESTORE HEALTH</button></div><p class="note" id="propertyNote">Properties are saved on this device. Owning a home gives you a personal return point.</p></div></section>
+<section id="homeInteriorPanel" class="homeInteriorPanel hidden"><div class="homePanelHead"><strong id="interiorHomeName">MY HOME</strong><button onclick="exitHomeInterior()">EXIT HOME ↗</button></div><div class="homeActions"><button onclick="useHomeFurniture('bed')">🛏 SLEEP & RESTORE</button><button onclick="openWardrobe()">👕 WARDROBE</button><button onclick="useHomeFurniture('sofa')">🛋 RELAX</button><button onclick="useHomeFurniture('kitchen')">🍽 KITCHEN</button><button onclick="useHomeFurniture('tv')">📺 WATCH TV</button></div><div id="interiorMessage">Explore your home. Walk around using the movement controls.</div></section>
+<section id="wardrobeScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="closeWardrobe()">← BACK HOME</button><span>PERSONAL WARDROBE</span></div><h2>Change your outfit</h2><p class="tagline">Choose from your available everyday looks.</p><div id="wardrobeGrid" class="grid"></div></div></section>
+<section id="dealerScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" onclick="closeDealer()">← BACK TO CITY</button><span>SILE MOTORS • VEHICLE MARKET</span></div><div class="brand" style="margin-top:14px">AFTERLIFE AUTOMOTIVE</div><h2>Car Dealership & Personal Garage</h2><div id="dealerBalance" class="dealerBalance">WALLET: ₦0</div><div class="dealerTabs"><button id="allCarsTab" class="active" onclick="renderDealer('all')">ALL VEHICLES</button><button id="ownedCarsTab" onclick="renderDealer('owned')">MY GARAGE</button></div><div id="dealerGrid" class="dealerGrid"></div><p class="note">Purchase vehicles with in-game cash. Purchased vehicles are saved on this device.</p></div></section>
+<section id="flightScreen" class="overlay hidden"><div class="card"><div class="topline"><button class="secondary" id="flightBackBtn" onclick="closeAirport()">← BACK TO CITY</button><span>SILE AIR • INTERNATIONAL TERMINAL</span></div><div class="brand" style="margin-top:14px">YOUR NEXT DESTINATION</div><h2>Book a Flight</h2><p class="tagline" id="flightCurrentLocation">CURRENT LOCATION</p><div id="flightBalance" class="econStatus">WALLET: ₦0</div><div id="flightGrid" class="econGrid"></div><p class="note">Flights are simulated in this prototype. Your destination and travel history are saved on this device.</p><p id="flightStatus" class="note">Choose a destination to view its ticket price.</p></div></section>
+<section id="flightTransit" class="overlay hidden"><div class="card" style="max-width:560px;text-align:center"><div class="brand">SILE AIR • BOARDING</div><div style="font-size:70px;margin:18px">✈️</div><h2 id="flightTransitTitle">Preparing for departure</h2><p id="flightTransitRoute" class="tagline"></p><div class="loadWrap"><div id="flightProgress" class="loadBar"></div></div><p id="flightTransitLabel" class="loadLabel">BOARDING 0%</p><p class="note">Please wait while your flight is in progress.</p></div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const outfits={
+ Male:[["Street Casual","Black tee • denim","👕",0x252525],["Urban Runner","Hoodie • joggers","🧥",0x34475b],["Clean Fit","White shirt • dark pants","👔",0xd7d7d7],["Sport Mode","Tracksuit","🥋",0x315d46],["Night Rider","Dark jacket • jeans","🧥",0x191919],["Everyday Denim","Denim jacket • tee","👖",0x41627e],["City Basic","Polo • chinos","👕",0x9c794b],["Skater Look","Graphic tee • loose pants","🛹",0x824a3d],["Smart Casual","Button shirt • trousers","👔",0x777777],["Road Crew","Bomber jacket • cargos","🧥",0x46503a]],
+ Female:[["Street Casual","Top • denim","👚",0x252525],["Urban Runner","Hoodie • joggers","🧥",0x34475b],["Clean Fit","Blouse • dark pants","👗",0xd7d7d7],["Sport Mode","Tracksuit","🥋",0x315d46],["Night Rider","Dark jacket • jeans","🧥",0x191919],["Everyday Denim","Denim jacket • top","👖",0x41627e],["City Basic","Polo • fitted pants","👕",0x9c794b],["Skater Look","Graphic tee • loose pants","🛹",0x824a3d],["Smart Casual","Button blouse • trousers","👔",0x777777],["Road Crew","Bomber jacket • cargos","🧥",0x46503a]]
+};
+let gender=null,chosen=null,selectedCountry=null,selectedCity=null,player=null,car=null,vehicles=[],scene,camera,renderer,clock,worldReady=false,inCar=false,thirdPerson=true;
+let interiorMode=false,interiorGroup=null,currentHomeId=null;let phInteriorMode=false,phInteriorGroup=null,phInteriorReturn=null,phInteriorKind=null;let airportGroup=null,flightInProgress=false,flightTimer=null;
+let cityPedestrians=[],cityTraffic=[],cityShops=[],nearbyPedestrian=null,nearbyShop=null,cityLifeClock=0;let crowdAgents=[],crowdBodyMesh=null,crowdHeadMesh=null,crowdUpdateClock=0;let activeDistrict='Downtown';
+const countries=[{name:'Nigeria',flag:'🇳🇬',cities:['Port Harcourt','Lagos','Abuja']},{name:'United States',flag:'🇺🇸',cities:['New York','Los Angeles','Miami']},{name:'United Kingdom',flag:'🇬🇧',cities:['London','Manchester']},{name:'France',flag:'🇫🇷',cities:['Paris','Marseille']},{name:'United Arab Emirates',flag:'🇦🇪',cities:['Dubai','Abu Dhabi']},{name:'South Africa',flag:'🇿🇦',cities:['Johannesburg','Cape Town']},{name:'Japan',flag:'🇯🇵',cities:['Tokyo','Osaka']},{name:'Brazil',flag:'🇧🇷',cities:['Rio de Janeiro','São Paulo']}];
+const held={};let sprintHeld=false;let playerSpeed=0;let playerRig=null;let playerAnimTime=0;let playerAttackAnim=0;let gangMembers=[],tracers=[],playerHealth=100,ammo=30,clashActive=false,lastShot=0,lastPunch=0,damageFlash=0;let activeMission=-1,missionKills=0,crewCount=1,gangRep=0,gangCash=0,territoryOwned=false;let wantedLevel=0,policeUnits=[],policeCar=null,lastCrimeAt=0,lastPoliceHit=0,policeLights=[];let activeJob=null,jobTimer=null;
+const jobOptions=[{id:'courier',name:'Parcel Courier',desc:'Complete a quick city delivery route.',pay:8000,duration:18000,icon:'📦'},{id:'taxi',name:'Taxi Driver',desc:'Pick up a fare and complete the ride.',pay:12000,duration:26000,icon:'🚕'},{id:'mechanic',name:'Street Mechanic',desc:'Handle a roadside repair request.',pay:10000,duration:22000,icon:'🔧'}];
+const businessOptions=[{id:'foodstall',name:'Food Stall',desc:'Small food business • ₦5,000 income per minute.',cost:250000,rate:5000,icon:'🍲'},{id:'carwash',name:'Car Wash',desc:'Vehicle cleaning service • ₦15,000 income per minute.',cost:1200000,rate:15000,icon:'🚿'},{id:'minimart',name:'Mini Mart',desc:'Retail shop • ₦25,000 income per minute.',cost:2000000,rate:25000,icon:'🏪'}];
+const propertyOptions=[
+{id:'studio',name:'City Studio Apartment',desc:'A compact first home near the city centre.',cost:650000,icon:'🏢',x:84,z:72,color:0x8b9299,kind:'Apartment'},
+{id:'apartment',name:'Two-Bedroom Apartment',desc:'A comfortable apartment with room to grow.',cost:2500000,icon:'🏬',x:84,z:-72,color:0xc1a47b,kind:'Apartment'},
+{id:'familyhouse',name:'Family House',desc:'A standalone home with a small yard.',cost:8000000,icon:'🏠',x:-84,z:72,color:0xb88a62,kind:'House'},
+{id:'villa',name:'Luxury Villa',desc:'A large private home with a premium exterior.',cost:35000000,icon:'🏡',x:-84,z:-72,color:0xd6c5a3,kind:'Villa'},
+{id:'penthouse',name:'Skyline Penthouse',desc:'An exclusive multi-storey residence.',cost:65000000,icon:'🌆',x:0,z:91,color:0x7c8797,kind:'Penthouse'}
+];
+
+const vehiclePrices={
+ 'SEDAN':0,'SUV':4500000,'TAXI':1800000,'MOTORCYCLE':650000,'BUGATTI CHIRON':450000000,'LAMBORGHINI':180000000,'FERRARI':210000000,'PORSCHE':125000000,'G-WAGON':160000000,'RANGE ROVER':95000000,'MERCEDES-BENZ':78000000,'BMW':65000000,'ROLLS-ROYCE':380000000,'PICKUP':8500000,'SPORTS COUPE':32000000,'CITY BUS':18000000
+};
+function ownedVehicleNames(){try{return JSON.parse(localStorage.getItem('afterlife_owned_vehicles')||'["SEDAN"]')}catch(e){return ['SEDAN']}}
+function loadVehicleConditions(){try{return JSON.parse(localStorage.getItem('afterlife_vehicle_condition')||'{}')}catch(e){return {}}}
+function saveVehicleConditions(){const data={};vehicles.forEach(v=>{data[v.type]=Math.max(0,Math.min(100,Math.round(v.health??100)))});localStorage.setItem('afterlife_vehicle_condition',JSON.stringify(data))}
+function vehicleConditionLabel(v){return Math.round(v.health??100)+'% CONDITION'}
+function damageVehicle(v,amount,reason='Collision'){if(!v||performance.now()-(v.lastImpact||0)<1600)return;v.lastImpact=performance.now();v.health=Math.max(0,(v.health??100)-amount);saveVehicleConditions();document.getElementById('vehicleStatus').textContent=v.type+' • '+Math.round(Math.abs(v.speed||0)*5)+' KM/H • '+vehicleConditionLabel(v);document.getElementById('hint').textContent=reason+' • '+v.type+' condition '+Math.round(v.health)+'%';if(v.health<35)document.getElementById('hint').textContent+=' • ENGINE BADLY DAMAGED';}
+function saveOwnedVehicles(){localStorage.setItem('afterlife_owned_vehicles',JSON.stringify(vehicles.filter(v=>v.owned).map(v=>v.type)))}
+function formatNaira(n){return '₦'+Number(n).toLocaleString('en-NG')}
+function openDealer(){if(!worldReady)return;renderDealer('all');document.getElementById('dealerScreen').classList.remove('hidden')}
+function closeDealer(){document.getElementById('dealerScreen').classList.add('hidden')}
+function renderDealer(tab='all'){
+ const all=document.getElementById('allCarsTab'),owned=document.getElementById('ownedCarsTab');all.classList.toggle('active',tab==='all');owned.classList.toggle('active',tab==='owned');
+ document.getElementById('dealerBalance').textContent='WALLET: '+formatNaira(gangCash);
+ const grid=document.getElementById('dealerGrid');grid.innerHTML='';const list=vehicles.filter(v=>tab==='all'||v.owned);
+ if(!list.length){grid.innerHTML='<div class="dealerEmpty">No vehicles in your garage yet. Visit the showroom to buy your first vehicle.</div>';return}
+ list.forEach(v=>{const item=document.createElement('div');item.className='dealerCar';const isOwned=v.owned;item.innerHTML=`<div class="carIcon">${vehicleEmoji(v.type)}</div><strong>${v.type}</strong><small>${isOwned?'OWNED • '+vehicleConditionLabel(v):'SHOWROOM VEHICLE'}<br>${isOwned?'Purchased':'Price: '+formatNaira(v.price)}</small><button ${(!isOwned&&gangCash<v.price)?'disabled':''} onclick="${isOwned?`takeVehicle('${v.type}')`:`buyVehicle('${v.type}')`}">${isOwned?'TAKE OUT VEHICLE':(gangCash>=v.price?'BUY VEHICLE':'NOT ENOUGH CASH')}</button>`;grid.appendChild(item)});
+}
+function vehicleEmoji(type){if(type.includes('BUGATTI'))return '🏎️';if(type==='MOTORCYCLE')return '🏍️';if(type==='CITY BUS')return '🚌';if(type==='TAXI')return '🚕';if(['SUV','G-WAGON','RANGE ROVER','PICKUP'].includes(type))return '🚙';if(type==='ROLLS-ROYCE')return '🚘';return '🚗'}
+function buyVehicle(type){const v=vehicles.find(x=>x.type===type);if(!v||v.owned)return;if(gangCash<v.price){document.getElementById('hint').textContent='Not enough cash. Complete missions to earn more.';return}gangCash-=v.price;v.owned=true;saveOwnedVehicles();saveGangProgress();renderDealer('all');document.getElementById('hint').textContent=type+' purchased. Open MY GARAGE to take it out.'}
+function takeVehicle(type){const v=vehicles.find(x=>x.type===type&&x.owned);if(!v||!player)return;if(inCar){document.getElementById('hint').textContent='Exit your current vehicle first.';return}v.group.position.set(player.position.x+3,0,player.position.z+2);v.group.rotation.y=player.rotation.y;closeDealer();document.getElementById('hint').textContent=type+' is ready. Walk up and press ENTER VEHICLE.'}
+function propertyData(){try{return JSON.parse(localStorage.getItem('afterlife_properties')||'{"owned":[],"home":null}')}catch(e){return {owned:[],home:null}}}
+function savePropertyData(d){localStorage.setItem('afterlife_properties',JSON.stringify(d))}
+function createPropertyModels(){if(!scene||!window.THREE)return;propertyOptions.forEach((p,i)=>{const g=new THREE.Group();const wall=new THREE.MeshLambertMaterial({color:p.color});const roof=new THREE.MeshLambertMaterial({color:[0x34383e,0x4a3830,0x51443a,0x353535,0x293b4a][i]});const glass=new THREE.MeshLambertMaterial({color:0x344b59});const door=new THREE.MeshLambertMaterial({color:0x3b281d});let floors=p.id==='studio'?2:p.id==='apartment'?3:p.id==='familyhouse'?1:p.id==='villa'?2:4;let width=p.id==='villa'?13:p.id==='penthouse'?11:9;let depth=p.id==='familyhouse'?10:8;let h=floors*3.1;let body=new THREE.Mesh(new THREE.BoxGeometry(width,h,depth),wall);body.position.y=h/2;g.add(body);let top=new THREE.Mesh(new THREE.BoxGeometry(width+.5,.35,depth+.5),roof);top.position.y=h+.15;g.add(top);let d=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.2,.12),door);d.position.set(0,1.1,depth/2+.07);g.add(d);for(let f=0;f<floors;f++){for(let side of [-1,1]){let win=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.1,.1),glass);win.position.set(side*width*.27,1.6+f*3.1,depth/2+.08);g.add(win)}}let porch=new THREE.Mesh(new THREE.BoxGeometry(width+2,.18,depth+2),new THREE.MeshLambertMaterial({color:0x77736b}));porch.position.y=.08;g.add(porch);g.position.set(p.x,0,p.z);scene.add(g);p.group=g;});}
+function openProperties(){if(!worldReady)return;renderProperties();document.getElementById('propertyScreen').classList.remove('hidden')}
+function closeProperties(){document.getElementById('propertyScreen').classList.add('hidden')}
+function renderProperties(){const d=propertyData();document.getElementById('propertyBalance').textContent='WALLET: '+formatNaira(gangCash);const current=propertyOptions.find(p=>p.id===d.home);document.getElementById('homeStatus').textContent=current?'CURRENT HOME: '+current.name+' • '+(current.kind)+'':'NO HOME SELECTED • Buy a property and set it as your home.';const grid=document.getElementById('propertyGrid');grid.innerHTML='';propertyOptions.forEach(p=>{const owned=d.owned.includes(p.id);const el=document.createElement('div');el.className='propertyItem';el.innerHTML=`<div class="propertyIcon">${p.icon}</div><strong>${p.name}</strong><small>${p.desc}<br>${owned?'OWNED':'Purchase: '+formatNaira(p.cost)}${d.home===p.id?'<br>★ CURRENT HOME':''}</small><button ${!owned&&gangCash<p.cost?'disabled':''} onclick="${owned?`setHome('${p.id}')`:`buyProperty('${p.id}')`}">${owned?(d.home===p.id?'CURRENT HOME':'SET AS MY HOME'):(gangCash>=p.cost?'BUY PROPERTY':'NOT ENOUGH CASH')}</button>`;grid.appendChild(el)})}
+function buyProperty(id){const p=propertyOptions.find(x=>x.id===id),d=propertyData();if(!p||d.owned.includes(id)||gangCash<p.cost)return;gangCash-=p.cost;d.owned.push(id);if(!d.home)d.home=id;savePropertyData(d);saveGangProgress();renderProperties();document.getElementById('propertyNote').textContent=p.name+' purchased. You now own this property.'}
+function setHome(id){const d=propertyData();if(!d.owned.includes(id))return;d.home=id;savePropertyData(d);renderProperties();document.getElementById('propertyNote').textContent='Your home location has been updated.'}
+function visitHome(){const d=propertyData(),p=propertyOptions.find(x=>x.id===d.home);if(!p){document.getElementById('propertyNote').textContent='Buy a property and set it as your home first.';return}if(!player){document.getElementById('propertyNote').textContent='Enter the city before visiting your home.';return}if(inCar)toggleVehicle();enterHomeInterior(p)}
+function buildHomeInterior(p){if(interiorGroup){scene.remove(interiorGroup);interiorGroup.traverse(o=>{if(o.geometry)o.geometry.dispose()});}const g=new THREE.Group();const mat=c=>new THREE.MeshLambertMaterial({color:c});function part(w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);g.add(m);return m}
+ // Compact furnished apartment layout, positioned in a separate streamed-feeling interior zone.
+ part(18,.25,16,0,-.15,0,0x756b5c);part(18,.22,.35,0,2, -8,0xe1d3bd);part(.35,4,16,-9,2,0,0xd8c6aa);part(.35,4,16,9,2,0,0xd8c6aa);part(6,4,.35,-6,2,8,0xd8c6aa);part(6,4,.35,6,2,8,0xd8c6aa);part(6,4,.35,0,2,8,0xd8c6aa); // doorway gap remains in centre
+ // ceiling trim and warm lighting
+ part(18,.18,16,0,4.05,0,0xeee2cf);const lamp=new THREE.PointLight(0xffd9a1,1.5,24);lamp.position.set(0,3.5,0);g.add(lamp);
+ // Bed, pillows and bedside tables
+ part(4.3,.45,3.4,-5,.35,-4,0x493b35);part(4.2,.18,3.25,-5,.68,-4,0xb9b5ae);part(1.1,.22,.8,-5,1,-5.1,0xf0e6d6);part(.7,.8,.7,-7.8,.4,-4,0x6a4d35);
+ // Sofa and coffee table
+ part(4,.65,1.35,4,.55,-4,0x344b50);part(4,.9,.35,4,.95,-4.5,0x344b50);part(.35,.8,1.35,2.15,.75,-4,0x344b50);part(.35,.8,1.35,5.85,.75,-4,0x344b50);part(2,.35,1.2,4,.25,-1.8,0x79583b);
+ // TV console and screen
+ part(3,.7,.55,4, .4,-7,0x342d29);part(2.6,1.5,.12,4,1.65,-7.25,0x111820);part(2.4,1.3,.04,4,1.65,-7.16,0x304654);
+ // Wardrobe and kitchen
+ part(2.2,2.7,.9,-7,1.35,3.2,0x674832);part(.08,2.4,.08,-7.5,1.4,2.72,0xc6a45d);part(3.4,1,.8,4,.5,3.1,0x81705d);part(3.4,.15,.85,4,1.08,3.1,0xddd0bd);part(.8,1.5,.7,5.1,1.8,3.1,0x9b9b91);
+ // Rug, dining table and chairs
+ part(4,.06,3,0,.02,1,0x8d6042);part(2,.75,1.2,0,.45,1,0x6c4b32);for(const x of [-1.4,1.4])part(.35,.8,.35,x,.4,1,0x40352e);
+ g.position.set(300,0,300);scene.add(g);interiorGroup=g;}
+function enterHomeInterior(p){if(!worldReady||!player)return;currentHomeId=p.id;interiorMode=true;buildHomeInterior(p);player.position.set(300,0,305);player.rotation.y=Math.PI;player.visible=true;document.getElementById('propertyScreen').classList.add('hidden');document.getElementById('homeInteriorPanel').classList.remove('hidden');document.getElementById('interiorHomeName').textContent=p.name.toUpperCase();document.getElementById('interiorMessage').textContent='Welcome home. Explore the furnished interior and use the furniture actions.';document.getElementById('gangPanel').style.display='none';document.querySelector('.combatControls').style.display='none';document.getElementById('wantedStatus').style.display='none';document.getElementById('hint').textContent='HOME INTERIOR • Explore your personal space';}
+function exitHomeInterior(){if(!interiorMode)return;interiorMode=false;document.getElementById('homeInteriorPanel').classList.add('hidden');document.getElementById('gangPanel').style.display='';document.querySelector('.combatControls').style.display='';document.getElementById('wantedStatus').style.display='';const p=propertyOptions.find(x=>x.id===currentHomeId);if(p)player.position.set(p.x,p.z+10,0);if(interiorGroup){scene.remove(interiorGroup);interiorGroup=null;}document.getElementById('hint').textContent='Back in the city • '+(p?p.name:'Home');}
+function useHomeFurniture(which){if(!interiorMode)return;const msg={bed:'You took a rest. Health restored to 100.',sofa:'You relax on the sofa and take a breather.',kitchen:'You prepare a quick meal in your kitchen.',tv:'You switch on the television. The city news is playing.'};if(which==='bed'){playerHealth=100;document.getElementById('combatStatus').textContent='HEALTH 100 • AMMO '+ammo;}document.getElementById('interiorMessage').textContent=msg[which]||'You used the furniture.';}
+function openWardrobe(){if(!interiorMode)return;const saved=JSON.parse(localStorage.getItem('afterlife_character')||'{}');const sex=saved.gender||'Male';const grid=document.getElementById('wardrobeGrid');grid.innerHTML='';outfits[sex].forEach(o=>{const b=document.createElement('button');b.className='outfit';b.innerHTML=`<div class="avatar">${o[2]}</div><strong>${o[0]}</strong><small>${o[1]}</small>`;b.onclick=()=>{saved.outfit=o[0];saved.color=o[3];localStorage.setItem('afterlife_character',JSON.stringify(saved));if(playerRig){playerRig.root.traverse(obj=>{if(obj.isMesh&&obj.geometry&&obj.geometry.type==='CapsuleGeometry'&&obj.position.y>1){obj.material.color.setHex(o[3]);}})}document.getElementById('characterHud').textContent=sex.toUpperCase()+' • '+o[0].toUpperCase();document.getElementById('interiorMessage').textContent='Outfit changed to '+o[0]+'.';closeWardrobe();};grid.appendChild(b)});show('wardrobeScreen')}
+function closeWardrobe(){document.getElementById('wardrobeScreen').classList.add('hidden');document.getElementById('homeInteriorPanel').classList.remove('hidden')}
+function restAtHome(){const d=propertyData();if(!d.home){document.getElementById('propertyNote').textContent='You need to own a home first.';return}playerHealth=100;document.getElementById('combatStatus').textContent='HEALTH 100 • AMMO '+ammo;document.getElementById('propertyNote').textContent='You rested at home. Health restored to 100.'}
+function economyData(){try{return JSON.parse(localStorage.getItem('afterlife_economy')||'{"businesses":{},"lastCollect":0}')}catch(e){return {businesses:{},lastCollect:0}}}
+function saveEconomyData(data){localStorage.setItem('afterlife_economy',JSON.stringify(data))}
+function openEconomy(){if(!worldReady)return;renderEconomy();document.getElementById('economyScreen').classList.remove('hidden')}
+function closeEconomy(){document.getElementById('economyScreen').classList.add('hidden')}
+function renderEconomy(){document.getElementById('economyBalance').textContent='WALLET: '+formatNaira(gangCash);const jobs=document.getElementById('jobsGrid');jobs.innerHTML='';jobOptions.forEach(j=>{const el=document.createElement('div');el.className='econItem';el.innerHTML=`<div style="font-size:26px">${j.icon}</div><strong>${j.name}</strong><small>${j.desc}<br>Reward: ${formatNaira(j.pay)} • ${(j.duration/1000).toFixed(0)} sec</small><button ${activeJob?'disabled':''} onclick="startPaidJob('${j.id}')">${activeJob&&activeJob.id===j.id?'IN PROGRESS':(activeJob?'JOB IN PROGRESS':'START JOB')}</button>`;jobs.appendChild(el)});const data=economyData();const grid=document.getElementById('businessGrid');grid.innerHTML='';businessOptions.forEach(b=>{const owned=!!data.businesses[b.id];const el=document.createElement('div');el.className='econItem';el.innerHTML=`<div style="font-size:26px">${b.icon}</div><strong>${b.name}</strong><small>${b.desc}<br>${owned?'OWNED':'Purchase: '+formatNaira(b.cost)}</small><button ${owned||gangCash<b.cost?'disabled':''} onclick="buyBusiness('${b.id}')">${owned?'ALREADY OWNED':(gangCash>=b.cost?'BUY BUSINESS':'NOT ENOUGH CASH')}</button>`;grid.appendChild(el)});document.getElementById('businessStatus').textContent='Owned businesses: '+businessOptions.filter(b=>data.businesses[b.id]).map(b=>b.name).join(', ')+' • Income is calculated when you collect it.'}
+function startPaidJob(id){if(activeJob)return;const job=jobOptions.find(j=>j.id===id);if(!job)return;activeJob={id:job.id,started:Date.now()};document.getElementById('hint').textContent=job.name+' started. Stay in the city while the job timer runs.';renderEconomy();jobTimer=setTimeout(()=>{if(!activeJob||activeJob.id!==id)return;gangCash+=job.pay;gangRep+=10;activeJob=null;saveGangProgress();document.getElementById('hint').textContent=job.name+' completed: +'+formatNaira(job.pay)+' and +10 reputation.';renderEconomy()},job.duration)}
+function buyBusiness(id){const b=businessOptions.find(x=>x.id===id),data=economyData();if(!b||data.businesses[id]||gangCash<b.cost)return;gangCash-=b.cost;data.businesses[id]={boughtAt:Date.now()};if(!data.lastCollect)data.lastCollect=Date.now();saveEconomyData(data);saveGangProgress();renderEconomy();document.getElementById('businessStatus').textContent=b.name+' purchased. It will now generate income.'}
+function collectBusinessIncome(){const data=economyData();const now=Date.now();const elapsed=data.lastCollect?Math.max(0,now-data.lastCollect):0;let total=0;businessOptions.forEach(b=>{if(data.businesses[b.id])total+=Math.floor(Math.min(elapsed,86400000)/60000*b.rate)});if(total<=0){document.getElementById('businessStatus').textContent='No business income ready yet. Let some time pass.';return}gangCash+=total;data.lastCollect=now;saveEconomyData(data);saveGangProgress();renderEconomy();document.getElementById('businessStatus').textContent='Collected '+formatNaira(total)+' from your businesses.'}
+function show(id){['genderScreen','outfitScreen','countryScreen','cityScreen','readyScreen','dealerScreen','economyScreen','districtMapScreen','phGuideScreen','propertyScreen','wardrobeScreen','flightScreen','flightTransit','socialScreen'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+function chooseGender(g){gender=g;document.getElementById('genderLabel').textContent=g.toUpperCase();let arr=[...outfits[g]].sort(()=>Math.random()-.5);let grid=document.getElementById('outfitGrid');grid.innerHTML='';chosen=null;document.getElementById('confirmBtn').disabled=true;
+arr.forEach((o,i)=>{let b=document.createElement('button');b.className='outfit';b.innerHTML=`<div class="avatar">${o[2]}</div><strong>${i+1}. ${o[0]}</strong><small>${o[1]}</small>`;b.onclick=()=>{document.querySelectorAll('.outfit').forEach(v=>v.classList.remove('selected'));b.classList.add('selected');chosen=o;document.getElementById('confirmBtn').disabled=false};grid.appendChild(b)});show('outfitScreen')}
+function backGender(){show('genderScreen')}
+function confirmCharacter(){if(!chosen)return;localStorage.setItem('afterlife_character',JSON.stringify({gender,outfit:chosen[0],color:chosen[3]}));renderCountries();show('countryScreen')}
+function renderCountries(){const grid=document.getElementById('countryGrid');grid.innerHTML='';selectedCountry=null;document.getElementById('countryContinue').disabled=true;countries.forEach(c=>{const b=document.createElement('button');b.className='country';b.innerHTML=`<span class="flag">${c.flag}</span><strong>${c.name}</strong>`;b.onclick=()=>{selectedCountry=c;document.querySelectorAll('.country').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');document.getElementById('countryContinue').disabled=false};grid.appendChild(b)})}
+function openCitySelection(){if(!selectedCountry)return;document.getElementById('cityCountryLabel').textContent=selectedCountry.flag+'  '+selectedCountry.name.toUpperCase();const grid=document.getElementById('cityGrid');grid.innerHTML='';selectedCity=null;document.getElementById('cityContinue').disabled=true;selectedCountry.cities.forEach(city=>{const b=document.createElement('button');b.className='city';b.innerHTML=`<strong>${city}</strong><small>START YOUR STORY HERE</small>`;b.onclick=()=>{selectedCity=city;document.querySelectorAll('.city').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');document.getElementById('cityContinue').disabled=false};grid.appendChild(b)});show('cityScreen')}
+function confirmStartingLocation(){if(!selectedCountry||!selectedCity)return;const data=JSON.parse(localStorage.getItem('afterlife_character')||'{}');data.country=selectedCountry.name;data.city=selectedCity;data.flag=selectedCountry.flag;localStorage.setItem('afterlife_character',JSON.stringify(data));document.getElementById('readyEmoji').textContent=chosen?chosen[2]:'🧍';document.getElementById('readyName').textContent=chosen?chosen[0]:'Your character';document.getElementById('readyInfo').textContent=gender+' character • '+(chosen?chosen[1]:'Starting outfit');document.getElementById('readyLocation').textContent=selectedCountry.flag+' '+selectedCity+', '+selectedCountry.name;document.getElementById('characterHud').textContent=gender.toUpperCase()+' • '+(chosen?chosen[0].toUpperCase():'PLAYER');show('readyScreen')}
+function startWorld(){document.getElementById('readyScreen').classList.add('hidden');document.getElementById('hud').style.display='block';const saved=JSON.parse(localStorage.getItem('afterlife_character')||'{}');document.getElementById('locationHud').textContent=(saved.city||'PORT HARCOURT').toUpperCase();try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}document.getElementById('hint').textContent='Welcome to '+(saved.city||'your city')+', '+(saved.country||'')+' • Explore the connected city districts';if(!worldReady)initWorld();else animate()}
+function initWorld(){
+ if(!window.THREE){document.getElementById('hint').textContent='3D engine could not load. Check your internet connection and reload.';return}
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x91a8b5);scene.fog=new THREE.Fog(0x91a8b5,45,180);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+ renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gameCanvas'),antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x65715d,2));let sun=new THREE.DirectionalLight(0xffffff,1.5);sun.position.set(-30,60,20);scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshLambertMaterial({color:0x68745e}));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;scene.add(ground);
+ const roadMat=new THREE.MeshLambertMaterial({color:0x303236}),lineMat=new THREE.MeshLambertMaterial({color:0xd2c69a});
+ function box(w,h,d,x,y,z,mat){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);return m}
+ box(220,.08,18,0,0,0,roadMat);box(18,.08,220,0,.005,0,roadMat);
+ // Secondary avenues create four connected city districts instead of one empty crossroad.
+ const sidewalkMat=new THREE.MeshLambertMaterial({color:0x99958b}),dashMat=new THREE.MeshLambertMaterial({color:0xe2d9b8});
+ for(const lane of [-45,45]){
+  box(220,.07,9,lane,.015,0,roadMat);box(9,.07,220,0,.02,lane,roadMat);
+  for(const side of [-1,1]){box(220,.16,1.5,lane+side*5.4,.08,0,sidewalkMat);box(1.5,.16,220,0,.08,lane+side*5.4,sidewalkMat)}
+  for(let n=-100;n<=100;n+=12){box(.18,.025,3.2,lane,.07,n,dashMat);box(3.2,.025,.18,n,.075,lane,dashMat)}
+ }
+ // Marked crossings at the main junctions help the avenues read clearly from the camera.
+ for(const j of [-45,0,45])for(let k=-4;k<=4;k++){
+  box(1.2,.025,5,j+k*1.8,.085,-10,lineMat);box(5,.025,1.2,-10,.085,j+k*1.8,lineMat);
+ }
+ for(let i=-100;i<=100;i+=10){box(.12,.02,.5,i,.06,0,lineMat);box(.5,.02,.12,0,.065,i)}
+ const saved=JSON.parse(localStorage.getItem('afterlife_character')||'{}');
+ const cityName=saved.city||'Port Harcourt';
+ const countryName=saved.country||'Nigeria';
+ const isPH=cityName.toLowerCase()==='port harcourt';
+ const cityProfiles={
+  'Port Harcourt':{palette:[0xb58b63,0xc2b18f,0x8b7766,0xd0c0a1,0x77736b,0x9c795b],ground:0x68745e,sky:0x91a8b5,trees:'tropical',landmark:'port'},
+  'Lagos':{palette:[0xc79b69,0xd0bd91,0x8b8172,0x6e8990,0xb5a18a],ground:0x77745d,sky:0x9bb9c5,trees:'tropical',landmark:'lagos'},
+  'Abuja':{palette:[0xd2c4a6,0xb4a38c,0x9a8c78,0xc8b99f],ground:0x777965,sky:0x9eb8c9,trees:'savannah',landmark:'abuja'},
+  'New York':{palette:[0x737d87,0x8c9298,0x9c9b94,0x6b7885],ground:0x666c69,sky:0x9aa9b7,trees:'urban',landmark:'nyc'},
+  'Los Angeles':{palette:[0xd4b28d,0xc9a982,0x9c8c7d,0xe0c8a5],ground:0x9a8a68,sky:0xb5c4c5,trees:'palm',landmark:'la'},
+  'Miami':{palette:[0xe0b995,0xe5c7a6,0x79a7ad,0xd5a7a1],ground:0x9d9874,sky:0x9cc9d1,trees:'palm',landmark:'miami'},
+  'London':{palette:[0x8c8177,0x9a8c80,0x777c80,0xb2a28b],ground:0x70766d,sky:0x9aa8ae,trees:'urban',landmark:'london'},
+  'Manchester':{palette:[0x8a6250,0x9a7661,0x777b7d,0xa38d7a],ground:0x70766d,sky:0x9aa8ae,trees:'urban',landmark:'manchester'},
+  'Paris':{palette:[0xc8b79e,0xd5c8b2,0x9d9284,0xaaa39a],ground:0x77786c,sky:0xa9b9c4,trees:'urban',landmark:'paris'},
+  'Marseille':{palette:[0xd2b995,0xbba78e,0x8c9da0,0xd9c8aa],ground:0x8a896e,sky:0xa9c4cb,trees:'mediterranean',landmark:'marseille'},
+  'Dubai':{palette:[0xd8c3a0,0xbca98b,0x8c9295,0xe0d1b5],ground:0xb2a17d,sky:0xb3c7ce,trees:'desert',landmark:'dubai'},
+  'Abu Dhabi':{palette:[0xd9c9aa,0xc8b795,0xa6a09a,0xe5d9c2],ground:0xb1a17d,sky:0xb4c7cd,trees:'desert',landmark:'abudhabi'},
+  'Johannesburg':{palette:[0xb99b76,0x9e8a72,0x8b8f83,0xc5b18f],ground:0x85856b,sky:0xaab9bd,trees:'savannah',landmark:'joburg'},
+  'Cape Town':{palette:[0xd1bca0,0xa9a59b,0x8a9a9c,0xc7a88b],ground:0x858b73,sky:0xa7c4cf,trees:'coastal',landmark:'capetown'},
+  'Tokyo':{palette:[0x9a9692,0xb5aaa1,0x747d88,0xb6a0a0],ground:0x70766c,sky:0x9eb7c5,trees:'urban',landmark:'tokyo'},
+  'Osaka':{palette:[0x9b9187,0xb6a48f,0x858b91,0xbba995],ground:0x74796c,sky:0xa4bac4,trees:'urban',landmark:'osaka'},
+  'Rio de Janeiro':{palette:[0xd1a77d,0x9ca58b,0x8c9ca0,0xc9b08c],ground:0x5f8a59,sky:0x9cc4cf,trees:'tropical',landmark:'rio'},
+  'São Paulo':{palette:[0x8e9293,0xaaa39a,0x777e84,0xb5a58f],ground:0x777b6d,sky:0xa4b6bd,trees:'urban',landmark:'saopaulo'}
+ };
+ const profile=cityProfiles[cityName]||cityProfiles['Port Harcourt'];
+ scene.background=new THREE.Color(profile.sky);scene.fog=new THREE.Fog(profile.sky,45,180);ground.material.color.setHex(profile.ground);
+ // Each destination now has its own architectural palette, climate treatment and landmark silhouette.
+ const colors=profile.palette;
+ for(let x=-75;x<=75;x+=15)for(let z=-75;z<=75;z+=15){if(Math.abs(x)<16||Math.abs(z)<16||Math.abs(Math.abs(x)-45)<10||Math.abs(Math.abs(z)-45)<10)continue;
+ let h=isPH?4+Math.random()*9:(['New York','Tokyo','Dubai','São Paulo'].includes(cityName)?10+Math.random()*25:5+Math.random()*17),w=7+Math.random()*4,d=7+Math.random()*4;
+ box(w,h,d,x,h/2,z,new THREE.MeshLambertMaterial({color:colors[Math.floor(Math.random()*colors.length)]}));
+ // Simple shopfronts and window strips
+ for(let y=1.8;y<h-1;y+=2.7){box(w*.72,.48,.08,x,y,z+d/2+.05,new THREE.MeshLambertMaterial({color:isPH?0x344b50:0x52636b}))}
+ if(isPH){ // warm metal/corrugated-looking roof cap
+   box(w+0.5,.22,d+0.5,x,h+.08,z,new THREE.MeshLambertMaterial({color:Math.random()>.5?0x68645d:0x8a4f35}));
+ }
+ }
+ // Port Harcourt street furniture: kiosks, market shades, minibuses and palms.
+ function sign(text,x,y,z,rot=0){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#171717';ctx.fillRect(0,0,512,128);ctx.fillStyle='#d6b36a';ctx.fillRect(7,7,498,114);ctx.fillStyle='#151515';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,66);const tex=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(9,2.25),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=rot;scene.add(m)}
+ function addCityLandmark(){
+  if(isPH){return}
+  sign(cityName.toUpperCase()+' • '+countryName.toUpperCase(),0,7,-13,0);
+  const lm=profile.landmark, stone=new THREE.MeshLambertMaterial({color:0xc4b69c}),dark=new THREE.MeshLambertMaterial({color:0x39434a}),glass=new THREE.MeshLambertMaterial({color:0x527888}),accent=new THREE.MeshLambertMaterial({color:0xd2ad67});
+  const tower=(x,z,h,w=3,d=3,mat=glass)=>{box(w,h,d,x,h/2,z,mat);box(w+0.5,.35,d+0.5,x,h+.18,z,accent)};
+  if(lm==='nyc'||lm==='saopaulo'||lm==='tokyo'){for(let i=0;i<5;i++)tower(42+i*5,-45+(i%2)*5,18+i*5,3.5,3.5,i%2?glass:dark);if(lm==='nyc'){box(22,.5,2,55,8,-30,stone);for(let x of [45,65]){box(.35,16,.35,x,8,-30,accent)}}}
+  else if(lm==='london'){box(4,17,4,48,8.5,-42,stone);box(5,2,5,48,18,-42,accent);for(let x of [46,50])box(.35,15,.35,x,8,-42,dark);}
+  else if(lm==='paris'){tower(48,-42,24,2.2,2.2,dark);for(let i=1;i<5;i++){let y=i*5;const rung=new THREE.Mesh(new THREE.BoxGeometry(5-i*.65,.25,.35),accent);rung.position.set(48,y,-42);scene.add(rung)}const top=new THREE.Mesh(new THREE.ConeGeometry(.8,4,5),accent);top.position.set(48,26,-42);scene.add(top)}
+  else if(lm==='dubai'||lm==='abudhabi'){tower(48,-45,38,4,4,glass);tower(39,-42,19,4,4,stone);tower(57,-42,24,4,4,stone);if(lm==='abudhabi'){for(let x of [42,48,54]){const dome=new THREE.Mesh(new THREE.SphereGeometry(2,8,6,0,Math.PI*2,0,Math.PI/2),stone);dome.position.set(x,5,-35);scene.add(dome)}}}
+  else if(lm==='capetown'){const mountain=new THREE.Mesh(new THREE.ConeGeometry(20,20,5),new THREE.MeshLambertMaterial({color:0x65756d}));mountain.position.set(48,9,-48);mountain.rotation.y=.5;scene.add(mountain)}
+  else if(lm==='rio'){const mountain=new THREE.Mesh(new THREE.ConeGeometry(13,24,6),new THREE.MeshLambertMaterial({color:0x47734c}));mountain.position.set(48,11,-48);scene.add(mountain);tower(35,-38,12,2,2,stone)}
+  else if(lm==='osaka'){box(13,5,10,48,2.5,-43,stone);box(10,3,8,48,6.5,-43,stone);box(7,3,6,48,9.5,-43,stone);for(let y of [5,8,11])box(14-(y-5),.35,11-(y-5),48,y,-43,dark)}
+  else if(lm==='lagos'||lm==='miami'||lm==='marseille'){for(let i=0;i<4;i++){tower(40+i*6,-43,10+i*2,4,4,i%2?glass:stone)}box(28,.5,2,49,3,-33,accent)}
+  else if(lm==='abuja'){const dome=new THREE.Mesh(new THREE.SphereGeometry(5,10,7,0,Math.PI*2,0,Math.PI/2),accent);dome.position.set(48,5,-42);scene.add(dome);box(15,7,12,48,3.5,-42,stone)}
+  else if(lm==='joburg'||lm==='manchester'||lm==='la'){tower(43,-43,17,7,5,stone);tower(53,-43,22,5,5,glass);if(lm==='la'){for(let x of [36,60]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,5,5),dark);trunk.position.set(x,2.5,-38);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.4,6,5),new THREE.MeshLambertMaterial({color:0x397348}));crown.position.set(x,5.8,-38);scene.add(crown)}}}
+  else {tower(48,-43,18,7,5,stone);tower(58,-43,13,5,5,glass)}
+ }
+ if(!isPH)addCityLandmark();
+ if(isPH){
+   sign('PORT HARCOURT • RIVERS STATE',0,7,-12,0);
+   sign('MILE 1 MARKET',-20,4,-25,Math.PI/2);
+   sign('ABA ROAD',22,4,0,Math.PI/2);
+   // roadside market stalls along the side streets
+   for(let i=0;i<7;i++){let x=-52+i*8;let z=25;box(5,.18,4,x,2.8,z,new THREE.MeshLambertMaterial({color:i%2?0x315d57:0x9a4f32}));box(4.7,2.7,.18,x,1.35,z+1.8,new THREE.MeshLambertMaterial({color:0x8c6545}));box(5,.12,4,x,4.25,z,new THREE.MeshLambertMaterial({color:i%2?0xb34e32:0xd0a54f}));}
+   // Small fuel station forecourt and canopy
+   box(17,.25,10,48,.15,-32,new THREE.MeshLambertMaterial({color:0x77736b}));box(15,.35,8,48,4,-32,new THREE.MeshLambertMaterial({color:0xb6a05c}));for(let x of [42,54])box(.35,4,.35,x,2,-32,new THREE.MeshLambertMaterial({color:0xddddcc}));
+   sign('FUEL • SERVICE',48,5,-36,0);
+   // Palms and tropical roadside trees
+   for(let i=0;i<18;i++){let x=(Math.random()-.5)*175,z=(Math.random()-.5)*175;if(Math.abs(x)<12||Math.abs(z)<12)continue;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,4.5,5),new THREE.MeshLambertMaterial({color:0x765033}));trunk.position.set(x,2.25,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.8,7,5),new THREE.MeshLambertMaterial({color:0x28613a}));crown.position.set(x,4.8,z);scene.add(crown)}
+   // A parked local minibus near the market
+   const bus=new THREE.Group();let shell=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.8,4.8),new THREE.MeshLambertMaterial({color:0xd4b64f}));shell.position.y=1.2;bus.add(shell);let glass=new THREE.Mesh(new THREE.BoxGeometry(2.42,.65,2.6),new THREE.MeshLambertMaterial({color:0x344a54}));glass.position.set(0,1.75,-.2);bus.add(glass);bus.position.set(-25,0,32);scene.add(bus);
+ } else {
+   const treeCount=profile.trees==='desert'?12:36;
+   for(let i=0;i<treeCount;i++){let x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;if(Math.abs(x)<12||Math.abs(z)<12)continue;const palm=['tropical','palm','coastal'].includes(profile.trees);let trunk=new THREE.Mesh(new THREE.CylinderGeometry(palm?.2:.18,palm?.3:.25,palm?4.2:2,5),new THREE.MeshLambertMaterial({color:0x59402b}));trunk.position.set(x,palm?2.1:1,z);scene.add(trunk);let crown=new THREE.Mesh(palm?new THREE.ConeGeometry(1.5,2.2,6):new THREE.SphereGeometry(1.3,6,5),new THREE.MeshLambertMaterial({color:profile.trees==='desert'?0x65734b:0x315d3a}));crown.position.set(x,palm?4.2:2.6,z);scene.add(crown)}
+ }
+ // Four distinct neighbourhood hubs sit around the connected avenue grid.
+ const districtNames = cityName==='Port Harcourt'
+  ? [{name:'Mile 1 Market',desc:'Busy market streets, kiosks and local transport.',x:-67,z:0,kind:'market',icon:'🛍️'},{name:'GRA & Downtown',desc:'Commercial blocks, offices and city services.',x:0,z:-67,kind:'civic',icon:'🏙️'},{name:'Waterfront',desc:'Open promenade, trees and a relaxed city edge.',x:67,z:0,kind:'water',icon:'🌊'},{name:'Residential Estate',desc:'Quieter streets, homes and neighbourhood parks.',x:0,z:67,kind:'homes',icon:'🏘️'}]
+  : [{name:'Market Quarter',desc:'Local shopping streets and small businesses.',x:-67,z:0,kind:'market',icon:'🛍️'},{name:'Central District',desc:'The main commercial and landmark area.',x:0,z:-67,kind:'civic',icon:'🏙️'},{name:'Waterfront District',desc:'Open public space and a scenic city edge.',x:67,z:0,kind:'water',icon:'🌊'},{name:'Residential Quarter',desc:'Homes, parks and quieter neighbourhood roads.',x:0,z:67,kind:'homes',icon:'🏘️'}];
+ window.afterlifeDistricts=districtNames;
+ function districtHub(d){
+  const stone=new THREE.MeshLambertMaterial({color:profile.palette[1]}),accent=new THREE.MeshLambertMaterial({color:0xc6a45d}),glass=new THREE.MeshLambertMaterial({color:0x496a76}),green=new THREE.MeshLambertMaterial({color:0x426c43});
+  // A paved square and a readable district marker.
+  box(27,.12,23,d.x,.02,d.z,new THREE.MeshLambertMaterial({color:d.kind==='water'?0x8b9b9b:0x77766d}));
+  sign(d.name.toUpperCase(),d.x,5,d.z-10,0);
+  if(d.kind==='market'){
+   for(let i=0;i<5;i++){let xx=d.x-10+i*5;box(3.8,.18,4,xx,2.2,d.z+2,stone);box(4,.12,4,xx,3.9,d.z+2,accent);box(3.5,1.4,.14,xx,1.1,d.z+4,glass)}
+  }else if(d.kind==='civic'){
+   box(12,8,10,d.x,4,d.z+2,stone);box(13,.45,11,d.x,8.2,d.z+2,accent);box(7,5,.2,d.x,2.8,d.z-3,glass);
+   for(let i=0;i<3;i++)box(1,.3,1,d.x-4+i*4,8.6,d.z+2,accent);
+  }else if(d.kind==='water'){
+   box(30,.12,7,d.x,0,d.z+9,new THREE.MeshLambertMaterial({color:0x426d7b}));
+   for(let i=0;i<4;i++){let tx=d.x-10+i*7;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,3.2,5),new THREE.MeshLambertMaterial({color:0x65462e}));trunk.position.set(tx,1.6,d.z-2);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.2,6,5),green);crown.position.set(tx,3.5,d.z-2);scene.add(crown)}
+  }else{
+   for(let i=0;i<3;i++){let xx=d.x-8+i*8;box(5,4.5,6,xx,2.25,d.z+2,stone);box(5.2,.25,6.2,xx,4.6,d.z+2,accent);box(1.3,2,.12,xx,1.3,d.z-1.08,glass)}
+   box(12,.12,8,d.x,0,d.z-8,green);
+  }
+ }
+ districtNames.forEach(districtHub);
+ if(isPH) createPortHarcourtLandmarks();
+ createPropertyModels();
+ playerRig=buildHumanoid(saved.gender||'Male',saved.color||0x263c55,false,0);
+ player=playerRig.root;scene.add(player);player.position.set(0,0,7);
+ vehicles=[];
+ // Expanded starter garage: a mix of everyday vehicles and premium performance cars.
+ const garage=[
+  ['SEDAN',0x17232d,-28,0,22],['SUV',0x777b80,-20,0,22],['TAXI',0xd4b43e,-12,0,22],
+  ['MOTORCYCLE',0x9a2823,-4,0,22],['BUGATTI CHIRON',0x123d8a,4,0,22],['LAMBORGHINI',0xd4c52b,12,0,22],
+  ['FERRARI',0xb51f1f,20,0,22],['PORSCHE',0xe4e0d4,28,0,22],['G-WAGON',0x202326,-28,0,32],
+  ['RANGE ROVER',0x263c32,-20,0,32],['MERCEDES-BENZ',0x9b9da1,-12,0,32],['BMW',0x24508a,-4,0,32],
+  ['ROLLS-ROYCE',0x222222,4,0,32],['PICKUP',0x7c4d32,12,0,32],['SPORTS COUPE',0x6b2b71,20,0,32],['CITY BUS',0xd1b24e,28,0,32]
+ ];
+ const savedConditions=loadVehicleConditions();garage.forEach((v,i)=>{const vehicle=createVehicle(...v);vehicle.price=vehiclePrices[vehicle.type]||1000000;vehicle.owned=ownedVehicleNames().includes(vehicle.type)||(i===0);vehicle.health=typeof savedConditions[vehicle.type]==='number'?savedConditions[vehicle.type]:100;vehicle.lastImpact=0;vehicles.push(vehicle)});
+ car=vehicles[0].group;
+ createGangNPCs();createCityLife(isPH);createAirport();const prog=JSON.parse(localStorage.getItem('afterlife_progress')||'{}');gangRep=prog.rep||0;gangCash=(typeof prog.cash==='number'?prog.cash:3000000);territoryOwned=!!prog.territory;clock=new THREE.Clock();worldReady=true;saveOwnedVehicles();updateGangStats();saveGangProgress();animate();window.addEventListener('resize',resize);document.getElementById('fireBtn').addEventListener('pointerdown',e=>{e.preventDefault();fireWeapon()});document.getElementById('crosshair').style.display='block';
+}
+const phPlaces=[
+ {id:'mile1',name:'Mile 1 Market',desc:'Explore market lanes, stalls and local shopping.',icon:'🛍️',x:-67,z:0},
+ {id:'isaacboro',name:'Isaac Boro Park',desc:'A civic park-inspired landmark with a monument and walking paths.',icon:'🌳',x:0,z:-78},
+ {id:'pleasure',name:'Port Harcourt Pleasure Park',desc:'A recreation-inspired park with a fountain, paths and gathering space.',icon:'🎡',x:68,z:68},
+ {id:'garrison',name:'Garrison Bus Terminal',desc:'A local transport hub with a shelter and parked minibuses.',icon:'🚌',x:-68,z:68},
+ {id:'mall',name:'City Mall & Civic Square',desc:'A modern shopping frontage and open public plaza.',icon:'🏬',x:68,z:-68},
+ {id:'workshop',name:'Garrison Auto Workshop',desc:'A vehicle service yard with repair bays and a mechanic counter.',icon:'🔧',x:-38,z:68}
+];
+function createPortHarcourtLandmarks(){
+ const mat=c=>new THREE.MeshLambertMaterial({color:c});
+ const box=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o};
+ const cylinder=(r1,r2,h,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),m);o.position.set(x,y,z);scene.add(o);return o};
+ // Isaac Boro Park-inspired green civic square and abstract memorial column.
+ box(28,.12,20,0,.04,-78,mat(0x64815a));
+ for(let i=0;i<4;i++){box(1.1,.08,18,-10+i*6,.13,-78,mat(0xb9ad91));}
+ cylinder(2.1,2.8,1.1,0,.7,-78,mat(0x8b887e));box(1.1,6,.9,0,4,-78,mat(0xc1a66d));
+ const star=new THREE.Mesh(new THREE.OctahedronGeometry(1.1),mat(0xd6bb78));star.position.set(0,7.4,-78);scene.add(star);
+ makeCitySign('ISAAC BORO PARK',0,-63);
+ // Pleasure Park-inspired entry arch, fountain and landscaped trees.
+ box(26,.12,22,68,.04,68,mat(0x66845b));box(15,.35,.8,68,4,57,mat(0xc6a45d));box(.7,4,.8,60.5,2,57,mat(0xe0d4b8));box(.7,4,.8,75.5,2,57,mat(0xe0d4b8));
+ cylinder(3.1,3.1,.45,68,.3,72,mat(0x9ca9a5));cylinder(.5,.25,3,68,1.9,72,mat(0x8eb7c0));
+ for(let i=0;i<6;i++){let x=58+(i%3)*10,z=78+Math.floor(i/3)*6;cylinder(.22,.32,3.2,x,1.6,z,mat(0x765033));const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,7,5),mat(0x397347));crown.position.set(x,3.8,z);scene.add(crown)}
+ makeCitySign('PLEASURE PARK',68,54);
+ // Garrison-inspired bus terminal with bays and a shelter.
+ box(25,.12,16,-68,.05,68,mat(0x777b78));box(22,.35,7,-68,3.3,64,mat(0x315b59));for(let x of [-78,-68,-58])box(.35,3,.35,x,1.5,64,mat(0xc6a45d));
+ for(let i=0;i<3;i++){let bx=-77+i*9;box(3.3,1.8,5,bx,.95,72,mat(i===1?0xd0b04d:0x9a9a9a));box(2.7,.55,2.3,bx,1.9,71.8,mat(0x405a62));}
+ makeCitySign('GARRISON TERMINAL',-68,55);
+ // Mall frontage and civic plaza.
+ box(24,.12,18,68,.04,-68,mat(0x88877f));box(20,7,8,68,3.5,-71,mat(0xc3bba9));box(20,.45,8,68,7.2,-71,mat(0x333a40));box(17,3.2,.15,68,3.2,-66.9,mat(0x426878));
+ for(let x of [62,68,74])box(.12,2.7,.12,x,3.1,-66.7,mat(0xc6a45d));
+ makeCitySign('CITY MALL',68,-60);
+ // Garrison workshop exterior: service bays, canopy and mechanic sign.
+ box(26,.12,18,-38,.05,68,mat(0x5d625f));box(24,.35,8,-38,3.1,62,mat(0x3c4b4d));
+ for(let x of [-47,-38,-29]){box(.25,3,.25,x,1.5,62,mat(0xc6a45d));box(7,.18,.35,x,2.8,65,mat(0xd2d0c6));}
+ for(let x of [-45,-38,-31]){box(5,.18,5,x,.2,70,mat(0x33383a));box(5.2,.12,.18,x,.35,67.4,mat(0xc6a45d));}
+ makeCitySign('GARRISON AUTO WORKSHOP',-38,56);
+}
+function openPHGuide(){
+ const saved=JSON.parse(localStorage.getItem('afterlife_character')||'{}');
+ if((saved.city||'').toLowerCase()!=='port harcourt'){document.getElementById('hint').textContent='The Port Harcourt city guide is available when your current starting city is Port Harcourt.';return;}
+ const grid=document.getElementById('phPlaceGrid');grid.innerHTML='';
+ phPlaces.forEach(p=>{const card=document.createElement('div');card.className='phPlace';card.innerHTML=`<div style="font-size:24px">${p.icon}</div><strong>${p.name}</strong><small>${p.desc}</small><button onclick="visitPHPlace('${p.id}')">VISIT LOCATION</button>`;grid.appendChild(card)});
+ const interiors=[{id:'marketshop',name:'Mile 1 Provision Shop',desc:'Browse a small neighbourhood shop interior.',icon:'🏪'},{id:'restaurant',name:'Riverside Chop House',desc:'Enter a local restaurant and order a meal.',icon:'🍲'},{id:'garage',name:'Garrison Auto Workshop',desc:'Explore a mechanic workshop and service bay.',icon:'🔧'}];
+ interiors.forEach(p=>{const card=document.createElement('div');card.className='phPlace';card.innerHTML=`<div style="font-size:24px">${p.icon}</div><strong>${p.name}</strong><small>${p.desc}</small><button onclick="enterPHInterior('${p.id}')">ENTER INTERIOR</button>`;grid.appendChild(card)});
+ document.getElementById('phGuideStatus').textContent='Six landmarks and three walkable business interiors are available. Bring a vehicle to the Garrison workshop for repairs.';
+ document.getElementById('phGuideScreen').classList.remove('hidden');
+}
+function closePHGuide(){document.getElementById('phGuideScreen').classList.add('hidden')}
+function visitPHPlace(id){const p=phPlaces.find(x=>x.id===id);if(!p||!player)return;closePHGuide();if(inCar&&car){car.position.set(p.x,0,p.z+12);player.position.copy(car.position)}else player.position.set(p.x,0,p.z+12);activeDistrict=p.name;document.getElementById('hint').textContent='Arrived at '+p.name+'. Explore the landmark and surrounding streets.';}
+function buildPHInterior(kind){
+ if(phInteriorGroup){scene.remove(phInteriorGroup);phInteriorGroup=null;}
+ const g=new THREE.Group(),mat=c=>new THREE.MeshLambertMaterial({color:c});
+ const part=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);g.add(m);return m};
+ const floor=kind==='garage'?0x55595a:kind==='restaurant'?0x8a7259:0x77736a;
+ part(18,.25,15,0,-.05,0,floor);part(18,5,.3,0,2.5,-7.5,0x9b8d79);part(.3,5,15,-9,2.5,0,0x9b8d79);part(.3,5,15,9,2.5,0,0x9b8d79);part(18,5,.3,0,2.5,7.5,0x9b8d79);
+ // ceiling beams and warm overhead lights
+ for(let x of [-6,0,6]){part(.18,.18,14,x,4.85,0,0x51483d);const lamp=new THREE.Mesh(new THREE.BoxGeometry(2,.12,.5),mat(0xf2d89a));lamp.position.set(x,4.55,0);g.add(lamp)}
+ if(kind==='marketshop'){
+  part(12,1.1,1.4,0,.65,-4.4,0x765035);part(12,.12,1.5,0,1.25,-4.4,0xc69b52);
+  for(let i=0;i<5;i++){part(1.3,1.1,.8,-5+i*2.5,1.95,-4.5,[0x9d583c,0xb88b46,0x4b7860,0x9b4437,0x6b6048][i]);}
+  for(let x of [-5,0,5]){part(2.2,1.8,1.5,x,1,2.8,0x92704c);part(2.3,.12,1.6,x,1.95,2.8,0x4e755d)}
+  part(2.2,2.3,.2,0,1.15,-7.25,0x315d5a);
+ }else if(kind==='restaurant'){
+  part(5,.9,1.2,-5,.55,-4,0x65442f);part(5,.12,1.2,-5,1.05,-4,0xc69b52);
+  for(let x of [-6,-3])part(.35,.8,.35,x,.4,-2.8,0x40352e);
+  for(let x of [2,6]){part(2.8,.65,1.3,x,.55,1.8,0x76513a);part(2.8,.12,1.4,x,.95,1.8,0xd0b98e);}
+  part(6,2.2,.35,0,1.1,-7.25,0x8c4d35);part(5,.12,.4,0,2.3,-7.25,0xd5a64d);
+ }else{
+  part(11,.5,4,0,.35,-3.7,0x4b4e50);part(11,.18,4,0,.72,-3.7,0xb1b4b2);
+  for(let x of [-5,5]){part(.22,3,.22,x,1.5,-3.7,0xc6a45d);part(.22,3,.22,x,1.5,0,0xc6a45d)}
+  part(3,1.4,2,0,.7,3,0x31505c);part(2.5,.2,1.8,0,1.5,3,0x9a9c9c);
+ }
+ g.position.set(340,0,340);scene.add(g);phInteriorGroup=g;
+}
+function enterPHInterior(kind){
+ if(!worldReady||!player||inCar)return;
+ const saved=JSON.parse(localStorage.getItem('afterlife_character')||'{}');if((saved.city||'').toLowerCase()!=='port harcourt'){document.getElementById('hint').textContent='These interiors are currently part of the Port Harcourt map.';return;}
+ phInteriorReturn=player.position.clone();phInteriorMode=true;interiorMode=true;phInteriorKind=kind;buildPHInterior(kind);player.position.set(340,0,344);player.rotation.y=Math.PI;closePHGuide();
+ document.getElementById('gangPanel').style.display='none';document.querySelector('.combatControls').style.display='none';document.getElementById('wantedStatus').style.display='none';
+ const names={marketshop:'MILE 1 PROVISION SHOP',restaurant:'RIVERSIDE CHOP HOUSE',garage:'GARRISON AUTO WORKSHOP'};
+ const messages={marketshop:'Browse shelves and use the counter to buy a drink or groceries.',restaurant:'Take a seat and order a local-inspired meal.',garage:'Inspect the service bay and request a vehicle service.'};
+ document.getElementById('phInteriorTitle').textContent=names[kind];document.getElementById('phInteriorText').textContent=messages[kind];
+ const actions=document.getElementById('phInteriorActions');actions.innerHTML='';
+ const opts=kind==='marketshop'?[['BUY DRINK • ₦500','drink'],['BUY GROCERIES • ₦1,500','groceries']]:kind==='restaurant'?[['ORDER MEAL • ₦2,500','meal'],['BUY TAKEAWAY • ₦1,800','takeaway']]:[['CHECK TYRES • FREE','tyres']];
+ opts.forEach(([label,act])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>phInteriorAction(act);actions.appendChild(b)});
+ if(kind==='garage'){
+  const parked=vehicles.filter(v=>v.owned&&Math.hypot(v.group.position.x-(-38),v.group.position.z-68)<23);
+  if(!parked.length){const note=document.createElement('p');note.textContent='No owned vehicle is parked outside. Exit, bring a car to the workshop service yard, park it nearby, then return to this counter.';note.style.cssText='font-size:10px;color:#f0d59a;line-height:1.4';actions.appendChild(note);}
+  parked.forEach(v=>{const cost=Math.ceil((100-v.health)*1000);const b=document.createElement('button');b.textContent=v.type+' • '+Math.round(v.health)+'% • '+(cost?('REPAIR '+formatNaira(cost)):'CONDITION EXCELLENT');b.disabled=cost===0;b.onclick=()=>repairWorkshopVehicle(v.type);actions.appendChild(b)});
+ }
+ document.getElementById('phInteriorPanel').classList.remove('hidden');document.getElementById('hint').textContent='PORT HARCOURT • BUSINESS INTERIOR';
+}
+function phInteriorAction(action){
+ const costs={drink:500,groceries:1500,meal:2500,takeaway:1800,service:5000,tyres:0},cost=costs[action]||0;
+ if(gangCash<cost){document.getElementById('phInteriorText').textContent='Not enough cash for this service. Visit a job or earn more money.';return;}
+ gangCash-=cost;if(action==='meal'||action==='takeaway'){playerHealth=Math.min(100,playerHealth+30);document.getElementById('combatStatus').textContent='HEALTH '+Math.round(playerHealth)+' • AMMO '+ammo;}
+ if(action==='service'){gangRep+=2;}
+ saveGangProgress();updateGangStats();
+ const messages={drink:'You bought a cold drink. −₦500.',groceries:'You bought groceries for your home. −₦1,500.',meal:'You enjoyed a meal. Health restored by 30. −₦2,500.',takeaway:'You picked up takeaway food. −₦1,800.',service:'You booked a workshop tune-up and earned 2 service reputation points. −₦5,000. Full vehicle damage and repair mechanics are planned for a later update.',tyres:'The mechanic checked your tyres. They are in good condition.'};
+ document.getElementById('phInteriorText').textContent=messages[action]||'Service completed.';
+}
+
+function repairWorkshopVehicle(type){
+ const v=vehicles.find(x=>x.type===type&&x.owned);if(!v||phInteriorKind!=='garage')return;
+ const parked=Math.hypot(v.group.position.x-(-38),v.group.position.z-68)<23;
+ if(!parked){document.getElementById('phInteriorText').textContent='Bring '+type+' to the marked Garrison Auto Workshop service yard first.';return;}
+ const cost=Math.ceil((100-v.health)*1000);
+ if(cost<=0){document.getElementById('phInteriorText').textContent=type+' is already in excellent condition.';return;}
+ if(gangCash<cost){document.getElementById('phInteriorText').textContent='Repair costs '+formatNaira(cost)+'. You do not have enough cash.';return;}
+ gangCash-=cost;v.health=100;saveVehicleConditions();saveGangProgress();updateGangStats();
+ document.getElementById('phInteriorText').textContent=type+' fully repaired. Paid '+formatNaira(cost)+'. Vehicle condition: 100%.';
+ const actions=document.getElementById('phInteriorActions');const btn=[...actions.querySelectorAll('button')].find(b=>b.textContent.startsWith(type+' •'));if(btn){btn.textContent=type+' • 100% • CONDITION EXCELLENT';btn.disabled=true;}
+ if(inCar&&car===v.group)document.getElementById('vehicleStatus').textContent=v.type+' • '+Math.round(Math.abs(v.speed||0)*5)+' KM/H • 100% CONDITION';
+}
+function exitPHInterior(){if(!phInteriorMode)return;phInteriorMode=false;interiorMode=false;if(phInteriorGroup){scene.remove(phInteriorGroup);phInteriorGroup=null;}if(phInteriorReturn)player.position.copy(phInteriorReturn);document.getElementById('phInteriorPanel').classList.add('hidden');document.getElementById('gangPanel').style.display='';document.querySelector('.combatControls').style.display='';document.getElementById('wantedStatus').style.display='';document.getElementById('hint').textContent='Back outside in Port Harcourt.';}
+
+function openDistrictMap(){
+ if(!worldReady)return;
+ const saved=JSON.parse(localStorage.getItem('afterlife_character')||'{}');
+ document.getElementById('districtMapTitle').textContent=(saved.city||'Your City')+' • DISTRICTS';
+ const grid=document.getElementById('districtGrid');grid.innerHTML='';
+ (window.afterlifeDistricts||[]).forEach(d=>{const card=document.createElement('div');card.className='districtCard';card.innerHTML=`<div style="font-size:25px">${d.icon}</div><strong>${d.name}</strong><small>${d.desc}</small><button onclick="travelToDistrict('${d.name}',${d.x},${d.z})">TRAVEL TO DISTRICT</button>`;grid.appendChild(card)});
+ document.getElementById('districtMapScreen').classList.remove('hidden');
+}
+function closeDistrictMap(){document.getElementById('districtMapScreen').classList.add('hidden')}
+function travelToDistrict(name,x,z){
+ if(!worldReady||!player)return;activeDistrict=name;
+ const destination=new THREE.Vector3(x,0,z+12);
+ if(inCar&&car){car.position.copy(destination);car.rotation.y=0;player.position.copy(destination)}else player.position.copy(destination);
+ closeDistrictMap();document.getElementById('hint').textContent='Arrived in '+name+'. Explore the district and nearby streets.';
+}
+function createAirport(){
+ if(!scene)return;
+ airportGroup=new THREE.Group();
+ const mat=(c)=>new THREE.MeshLambertMaterial({color:c});
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(42,.22,28),mat(0x777d80));floor.position.set(69,.05,67);airportGroup.add(floor);
+ const terminal=new THREE.Mesh(new THREE.BoxGeometry(25,6,12),mat(0xb9b8ae));terminal.position.set(72,3,72);airportGroup.add(terminal);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(26,.55,13),mat(0x303840));roof.position.set(72,6.2,72);airportGroup.add(roof);
+ const glass=new THREE.Mesh(new THREE.BoxGeometry(20,2.7,.16),new THREE.MeshLambertMaterial({color:0x477080,transparent:true,opacity:.8}));glass.position.set(72,3.7,65.9);airportGroup.add(glass);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(2.2,3,.2),mat(0x26343b));door.position.set(72,1.6,65.75);airportGroup.add(door);
+ const runway=new THREE.Mesh(new THREE.BoxGeometry(13,.12,72),mat(0x34383d));runway.position.set(43,.02,64);airportGroup.add(runway);
+ const stripeMat=mat(0xe8e3d2);for(let z=30;z<100;z+=9){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.35,.025,4),stripeMat);stripe.position.set(43,.1,z);airportGroup.add(stripe)}
+ for(let z=34;z<100;z+=12){for(let x of [36,50]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,6,5),new THREE.MeshBasicMaterial({color:0xffe2a0}));lamp.position.set(x,.45,z);airportGroup.add(lamp)}}
+ // Low-poly passenger jet parked beside the terminal.
+ const plane=new THREE.Group();const fuselage=new THREE.Mesh(new THREE.CylinderGeometry(.62,.72,13,10),mat(0xe5e7e8));fuselage.rotation.x=Math.PI/2;fuselage.position.y=2.2;plane.add(fuselage);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.62,1.8,10),mat(0xe5e7e8));nose.rotation.x=-Math.PI/2;nose.position.set(0,2.2,7.2);plane.add(nose);
+ const wing=new THREE.Mesh(new THREE.BoxGeometry(18,.22,2.5),mat(0xb9c0c5));wing.position.set(0,2.1,0);plane.add(wing);
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(6,.18,1.4),mat(0xb9c0c5));tail.position.set(0,2.7,-5.3);plane.add(tail);
+ const fin=new THREE.Mesh(new THREE.BoxGeometry(.25,2.2,1.5),mat(0x243b59));fin.position.set(0,3.1,-5.6);plane.add(fin);
+ for(let x of [-2.5,2.5]){const engine=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.8,8),mat(0x60676b));engine.rotation.x=Math.PI/2;engine.position.set(x,1.55,-.2);plane.add(engine)}
+ plane.position.set(56,0,55);plane.rotation.y=Math.PI/2;airportGroup.add(plane);
+ // Sign board
+ const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#111820';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#c6a45d';ctx.lineWidth=8;ctx.strokeRect(5,5,502,118);ctx.fillStyle='#f3e5c6';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('SILE INTERNATIONAL AIRPORT',256,65);const tex=new THREE.CanvasTexture(c);const sign=new THREE.Mesh(new THREE.PlaneGeometry(17,4.25),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));sign.position.set(72,9,65);airportGroup.add(sign);
+ scene.add(airportGroup);
+}
+function flightFare(country,city,current){
+ const ci=countries.findIndex(c=>c.name===country.name),oi=countries.findIndex(c=>c.name===current.country);
+ if(country.name===current.country)return 18000;
+ const distance=Math.abs(ci-oi);return 85000+distance*18000+(city.length%4)*5000;
+}
+function openAirport(){
+ if(!worldReady||flightInProgress)return;
+ if(inCar){document.getElementById('hint').textContent='Park and exit your vehicle before checking in.';return;}
+ if(interiorMode){document.getElementById('hint').textContent='Leave your home before travelling.';return;}
+ renderFlights();document.getElementById('flightScreen').classList.remove('hidden');
+}
+function closeAirport(){if(flightInProgress)return;document.getElementById('flightScreen').classList.add('hidden')}
+function renderFlights(){
+ const saved=JSON.parse(localStorage.getItem('afterlife_character')||'{}');
+ document.getElementById('flightCurrentLocation').textContent='DEPARTING FROM '+(saved.flag||'🌍')+' '+(saved.city||'UNKNOWN').toUpperCase()+', '+(saved.country||'UNKNOWN').toUpperCase();
+ document.getElementById('flightBalance').textContent='WALLET: '+formatNaira(gangCash);
+ const grid=document.getElementById('flightGrid');grid.innerHTML='';
+ countries.forEach(country=>country.cities.forEach(city=>{
+  if(country.name===saved.country&&city===saved.city)return;
+  const fare=flightFare(country,city,saved);const card=document.createElement('div');card.className='econItem';
+  card.innerHTML=`<div style="font-size:25px">✈️ ${country.flag}</div><strong>${city}</strong><small>${country.name}<br>${country.name===saved.country?'Domestic route':'International route'}<br>Ticket: ${formatNaira(fare)}</small><button ${gangCash<fare?'disabled':''} onclick="bookFlight(${countries.indexOf(country)},'${city.replace(/'/g,"\\'")}')">${gangCash>=fare?'BOOK FLIGHT':'NOT ENOUGH CASH'}</button>`;grid.appendChild(card);
+ }));
+ const hist=JSON.parse(localStorage.getItem('afterlife_flight_history')||'[]');
+ document.getElementById('flightStatus').textContent=hist.length?'TRIPS COMPLETED: '+hist.length+' • LAST ARRIVAL: '+hist[hist.length-1].city+', '+hist[hist.length-1].country:'No flights taken yet. Your first journey awaits.';
+}
+function bookFlight(countryIndex,city){
+ if(flightInProgress)return;const country=countries[countryIndex];if(!country)return;
+ const saved=JSON.parse(localStorage.getItem('afterlife_character')||'{}');const fare=flightFare(country,city,saved);
+ if(gangCash<fare){document.getElementById('flightStatus').textContent='You do not have enough money for this ticket.';return;}
+ gangCash-=fare;saveGangProgress();flightInProgress=true;document.getElementById('flightScreen').classList.add('hidden');
+ const transit=document.getElementById('flightTransit');transit.classList.remove('hidden');document.getElementById('flightTransitTitle').textContent='Departing '+(saved.city||'your city');document.getElementById('flightTransitRoute').textContent=(saved.flag||'🌍')+' '+(saved.city||'Unknown')+'  →  '+country.flag+' '+city+', '+country.name+' • '+formatNaira(fare);
+ let pct=0;document.getElementById('flightProgress').style.width='0%';document.getElementById('flightTransitLabel').textContent='BOARDING 0%';
+ if(flightTimer)clearInterval(flightTimer);
+ flightTimer=setInterval(()=>{pct=Math.min(100,pct+5);document.getElementById('flightProgress').style.width=pct+'%';document.getElementById('flightTransitLabel').textContent=pct<35?'BOARDING '+pct+'%':pct<75?'IN FLIGHT '+pct+'%':'LANDING '+pct+'%';if(pct>=100){clearInterval(flightTimer);flightTimer=null;
+   const trip={country:country.name,city,flag:country.flag,date:Date.now(),fare};const history=JSON.parse(localStorage.getItem('afterlife_flight_history')||'[]');history.push(trip);localStorage.setItem('afterlife_flight_history',JSON.stringify(history));
+   saved.country=country.name;saved.city=city;saved.flag=country.flag;localStorage.setItem('afterlife_character',JSON.stringify(saved));
+   // The prototype uses a shared streamed-style city block; update the destination and arrival point.
+   if(player){player.position.set(62,0,60);player.rotation.y=Math.PI;player.visible=true;}inCar=false;playerSpeed=0;document.getElementById('vehicleBtn').textContent='ENTER VEHICLE';document.getElementById('vehicleStatus').style.display='none';
+   document.getElementById('locationHud').textContent='AFTERLIFE • '+city.toUpperCase();document.getElementById('hint').textContent='Welcome to '+city+', '+country.name+' • You have arrived at the airport.';document.getElementById('flightTransitTitle').textContent='WELCOME TO '+city.toUpperCase();document.getElementById('flightTransitLabel').textContent='ARRIVAL COMPLETE';
+   setTimeout(()=>{transit.classList.add('hidden');flightInProgress=false;},1200);
+ }} ,300);
+}
+
+function makeCitySign(text,x,z){
+ const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#17191b';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#c6a45d';ctx.lineWidth=8;ctx.strokeRect(5,5,502,118);ctx.fillStyle='#f2dfb6';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,65);const tex=new THREE.CanvasTexture(c);const sign=new THREE.Mesh(new THREE.PlaneGeometry(7,1.75),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));sign.position.set(x,3.1,z);scene.add(sign);
+}
+function createCityLife(isPH){
+ const outfits=[0x35495d,0x7b4937,0x4d5a3a,0x8a744f,0x33343b,0x6d526c,0xb1a18a,0x274d50];
+ const spawn=[[-31,18],[-25,17],[-18,25],[-43,29],[-35,35],[8,12],[15,-12],[34,-8],[43,-24],[-9,34],[-48,12],[50,8]];
+ spawn.forEach((pt,i)=>{const rig=buildHumanoid(i%2?'Female':'Male',outfits[i%outfits.length],false,i);rig.root.position.set(pt[0],0,pt[1]);scene.add(rig.root);cityPedestrians.push({rig,mesh:rig.root,homeX:pt[0],homeZ:pt[1],targetX:pt[0]+(Math.random()-.5)*9,targetZ:pt[1]+(Math.random()-.5)*9,speed:.55+Math.random()*.35,name:['Ada','Chidi','Timi','Mariam','Emeka','Zara','Kelechi','Amaka','David','Nneka','Femi','Ife'][i]});});
+ cityShops=[{id:'market',name:isPH?'MILE 1 MARKET':'CITY MARKET',kind:'shop',x:-24,z:24,range:8},{id:'mini',name:'CORNER MART',kind:'shop',x:22,z:18,range:7},{id:'restaurant',name:isPH?'RIVERSIDE RESTAURANT':'CITY RESTAURANT',kind:'food',x:25,z:-24,range:9}];
+ cityShops.forEach((sh,i)=>{const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(7,2.7,5),new THREE.MeshLambertMaterial({color:[0x98724e,0x8b8d80,0x9b5e3d][i]}));base.position.y=1.35;g.add(base);const awning=new THREE.Mesh(new THREE.BoxGeometry(7.5,.25,5.5),new THREE.MeshLambertMaterial({color:[0xc59a47,0x3b7770,0x9d3c2e][i]}));awning.position.y=2.85;g.add(awning);const door=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.1,.12),new THREE.MeshLambertMaterial({color:0x30251d}));door.position.set(0,1.05,2.56);g.add(door);g.position.set(sh.x,0,sh.z);scene.add(g);sh.group=g;makeCitySign(sh.name,sh.x,sh.z+3.1);});
+ // A large background crowd is rendered with two InstancedMeshes to keep draw calls low on entry-level Android phones.
+ createBackgroundCrowd(180);
+ const trafficSpecs=[[-88,0,0x9b3027,1],[-42,-4,0xd4b43e,1],[35,4,0x263f5c,1],[85,-4,0x777777,1],[0,-86,0x315b48,2],[4,-38,0xeeeeee,2],[-4,42,0x9a6a35,2],[0,86,0x252525,2]];
+ trafficSpecs.forEach((sp,i)=>{const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,.75,3.6),new THREE.MeshLambertMaterial({color:sp[2]}));body.position.y=.75;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.45,.7,1.65),new THREE.MeshLambertMaterial({color:0x354b57}));cabin.position.set(0,1.35,-.15);g.add(cabin);const tireMat=new THREE.MeshLambertMaterial({color:0x111111});for(const x of [-.88,.88])for(const z of [-1.1,1.1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.18,8),tireMat);w.rotation.z=Math.PI/2;w.position.set(x,.36,z);g.add(w)}g.position.set(sp[0],0,sp[1]);if(sp[3]===1)g.rotation.y=Math.PI/2;scene.add(g);cityTraffic.push({group:g,axis:sp[3],speed:5+Math.random()*3,dir:i%2?1:-1});});
+ document.getElementById('cityLifeStatus').textContent='CITY LIFE • 192 residents • 8 traffic vehicles';
+}
+function createBackgroundCrowd(count=180){
+ if(!scene||!window.THREE)return;
+ const bodyGeo=new THREE.CapsuleGeometry(.22,.62,2,5),headGeo=new THREE.SphereGeometry(.17,6,5);
+ const bodyMat=new THREE.MeshLambertMaterial({color:0xffffff}),headMat=new THREE.MeshLambertMaterial({color:0xffffff});
+ crowdBodyMesh=new THREE.InstancedMesh(bodyGeo,bodyMat,count);crowdHeadMesh=new THREE.InstancedMesh(headGeo,headMat,count);
+ crowdBodyMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);crowdHeadMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ const palette=[0x26384c,0x79503d,0x46543b,0x8a744f,0x292b31,0x654c65,0xb1a18a,0x245054,0x8a3430,0x777b83];
+ const skin=[0x704a39,0x875b45,0x9b694e,0xb98462];
+ const dummy=new THREE.Object3D();
+ for(let i=0;i<count;i++){
+  const vertical=Math.random()<.5;let x,z;
+  if(vertical){x=(Math.random()<.5?-1:1)*(50.2+Math.random()*2.5);z=-94+Math.random()*188;}
+  else{z=(Math.random()<.5?-1:1)*(50.2+Math.random()*2.5);x=-94+Math.random()*188;}
+  // Add busy pedestrian clusters around the market and shop fronts.
+  if(i%4===0){const hub=[[-24,24],[22,18],[25,-24]][i%3];x=hub[0]+(Math.random()-.5)*17;z=hub[1]+(Math.random()-.5)*15;}
+  const tx=x+(Math.random()-.5)*14,tz=z+(Math.random()-.5)*14;
+  const agent={x,z,targetX:Math.max(-98,Math.min(98,tx)),targetZ:Math.max(-98,Math.min(98,tz)),speed:.35+Math.random()*.55,phase:Math.random()*Math.PI*2,name:['Kunle','Blessing','Obinna','Tara','Seyi','Ibrahim','Chisom','Dami','Ngozi','Favour','Tunde','Muna','Kelvin','Aisha','Somto','Precious'][i%16]+' '+(i+1),index:i};
+  crowdAgents.push(agent);
+  crowdBodyMesh.setColorAt(i,new THREE.Color(palette[i%palette.length]));crowdHeadMesh.setColorAt(i,new THREE.Color(skin[i%skin.length]));
+  dummy.position.set(x,.94,z);dummy.rotation.set(0,Math.random()*Math.PI*2,0);dummy.scale.set(1,1,1);dummy.updateMatrix();crowdBodyMesh.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(x,1.72,z);dummy.updateMatrix();crowdHeadMesh.setMatrixAt(i,dummy.matrix);
+ }
+ scene.add(crowdBodyMesh,crowdHeadMesh);crowdBodyMesh.instanceMatrix.needsUpdate=true;crowdHeadMesh.instanceMatrix.needsUpdate=true;
+}
+function updateBackgroundCrowd(dt){
+ if(!crowdAgents.length||!crowdBodyMesh)return;
+ crowdUpdateClock+=dt;if(crowdUpdateClock<.10)return;const step=Math.min(crowdUpdateClock,.25);crowdUpdateClock=0;
+ const dummy=new THREE.Object3D();
+ for(let i=0;i<crowdAgents.length;i++){
+  const n=crowdAgents[i],dx=n.targetX-n.x,dz=n.targetZ-n.z,d=Math.hypot(dx,dz);
+  if(d<1.1){n.targetX=Math.max(-98,Math.min(98,n.x+(Math.random()-.5)*15));n.targetZ=Math.max(-98,Math.min(98,n.z+(Math.random()-.5)*15));}
+  else{n.x+=dx/d*n.speed*step;n.z+=dz/d*n.speed*step;}
+  const yaw=Math.atan2(dx,dz),bob=Math.sin(performance.now()*.006+n.phase)*.035;
+  dummy.position.set(n.x,.94+bob,n.z);dummy.rotation.set(0,yaw,0);dummy.scale.set(1,1,1);dummy.updateMatrix();crowdBodyMesh.setMatrixAt(i,dummy.matrix);
+  dummy.position.set(n.x,1.72+bob,n.z);dummy.rotation.set(0,0,0);dummy.updateMatrix();crowdHeadMesh.setMatrixAt(i,dummy.matrix);
+  if(player){const pd=Math.hypot(n.x-player.position.x,n.z-player.position.z);if(pd<4.2&&(!nearbyPedestrian||pd<nearbyPedestrian.distance))nearbyPedestrian={npc:n,distance:pd};}
+ }
+ crowdBodyMesh.instanceMatrix.needsUpdate=true;crowdHeadMesh.instanceMatrix.needsUpdate=true;
+}
+function updateCityLife(dt){
+ if(!worldReady||!player||interiorMode)return;
+ nearbyPedestrian=null;nearbyShop=null;
+ cityPedestrians.forEach(n=>{const dx=n.targetX-n.mesh.position.x,dz=n.targetZ-n.mesh.position.z,d=Math.hypot(dx,dz);if(d<1.2){n.targetX=n.homeX+(Math.random()-.5)*10;n.targetZ=n.homeZ+(Math.random()-.5)*10;}else{n.mesh.position.x+=dx/d*n.speed*dt;n.mesh.position.z+=dz/d*n.speed*dt;n.mesh.rotation.y=Math.atan2(dx,dz);}animateRig(n.rig,dt,d>1.2,false);const pd=n.mesh.position.distanceTo(player.position);if(pd<4.5&&(!nearbyPedestrian||pd<nearbyPedestrian.distance))nearbyPedestrian={npc:n,distance:pd};});
+ updateBackgroundCrowd(dt);
+ cityTraffic.forEach(t=>{if(t.axis===1){t.group.position.x+=t.speed*t.dir*dt;if(t.group.position.x>112)t.group.position.x=-112;if(t.group.position.x< -112)t.group.position.x=112;}else{t.group.position.z+=t.speed*t.dir*dt;if(t.group.position.z>112)t.group.position.z=-112;if(t.group.position.z< -112)t.group.position.z=112;}});
+ cityShops.forEach(sh=>{const d=Math.hypot(player.position.x-sh.x,player.position.z-sh.z);if(d<sh.range&&(!nearbyShop||d<nearbyShop.distance))nearbyShop={shop:sh,distance:d};});
+ const talk=document.getElementById('talkNpcBtn'),shop=document.getElementById('shopCityBtn'),food=document.getElementById('foodCityBtn');talk.disabled=!nearbyPedestrian||inCar;shop.disabled=!(nearbyShop&&nearbyShop.shop.kind==='shop')||inCar;food.disabled=!(nearbyShop&&nearbyShop.shop.kind==='food')||inCar;
+ let label='CITY LIFE • Explore the streets';if(inCar)label='TRAFFIC • Drive carefully';else if(nearbyPedestrian)label='NEARBY: '+nearbyPedestrian.npc.name+' • '+(nearbyShop?'SHOP NEARBY':'You can talk');else if(nearbyShop)label='NEARBY: '+nearbyShop.shop.name+' • Open to interact';document.getElementById('cityLifeStatus').textContent=label+' • CROWD '+(cityPedestrians.length+crowdAgents.length);
+}
+function interactCity(action){
+ if(!worldReady||inCar||interiorMode)return;
+ if(action==='talk'){if(!nearbyPedestrian){document.getElementById('hint').textContent='Move closer to a pedestrian to talk.';return;}const n=nearbyPedestrian.npc;const lines=['The traffic around here is wild today.','Have you tried the food at the market?','There are jobs around the city if you know where to look.','Keep your head up. This city never sleeps.','I heard there are new cars at the dealership.'];document.getElementById('hint').textContent=n.name+': “'+lines[Math.floor(Math.random()*lines.length)]+'”';gangRep+=1;saveGangProgress();return;}
+ if(!nearbyShop){document.getElementById('hint').textContent='Move closer to a shop or restaurant.';return;}
+ const sh=nearbyShop.shop;if(action==='shop'&&sh.kind==='shop'){const cost=500;if(gangCash<cost){document.getElementById('hint').textContent='A drink costs ₦500. You do not have enough cash.';return;}gangCash-=cost;saveGangProgress();document.getElementById('hint').textContent='You bought a cold drink at '+sh.name+' for ₦500.';updateGangStats();}
+ if(action==='food'&&sh.kind==='food'){const cost=2500;if(gangCash<cost){document.getElementById('hint').textContent='A meal costs ₦2,500. You do not have enough cash.';return;}gangCash-=cost;playerHealth=Math.min(100,playerHealth+35);saveGangProgress();document.getElementById('combatStatus').textContent='HEALTH '+Math.round(playerHealth)+' • AMMO '+ammo;document.getElementById('hint').textContent='You enjoyed a meal at '+sh.name+'. −₦2,500 • Health restored by 35.';updateGangStats();}
+}
+function createVehicle(type,color,x,y,z){
+ const group=new THREE.Group(),paint=new THREE.MeshLambertMaterial({color}),glass=new THREE.MeshLambertMaterial({color:0x354b57}),rubber=new THREE.MeshLambertMaterial({color:0x101114}),metal=new THREE.MeshLambertMaterial({color:0x9b9b96}),lamp=new THREE.MeshLambertMaterial({color:0xffedbd});
+ const wheels=[];
+ function part(w,h,d,px,py,pz,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(px,py,pz);group.add(m);return m}
+ if(type==='MOTORCYCLE'){
+   part(.32,.38,1.55,0,.82,0,metal);part(.72,.42,.7,0,1.12,-.28,paint);part(.58,.48,.62,0,1.38,.15,glass);
+   for(const wz of [-.72,.72]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.16,10),rubber);wh.rotation.z=Math.PI/2;wh.position.set(0,.38,wz);group.add(wh);wheels.push(wh)}
+   part(.8,.08,.12,0,1.55,-.55,metal);part(.12,.55,.12,0,1.15,.55,metal);
+ } else {
+   const suv=['SUV','G-WAGON','RANGE ROVER','PICKUP','CITY BUS'].includes(type);
+   const hyper=['BUGATTI CHIRON','LAMBORGHINI','FERRARI','PORSCHE','SPORTS COUPE'].includes(type);
+   const bus=type==='CITY BUS',pickup=type==='PICKUP';
+   const width=bus?2.55:(suv?2.3:2.05),length=bus?6.1:(pickup?4.8:(hyper?4.15:(suv?4.35:3.9)));
+   const bodyHeight=bus?1.35:(suv?.78:(hyper?.48:.62));
+   part(width,bodyHeight,length,0,bus?1.0:.72,0,paint);
+   const cabinW=bus?2.35:(suv?1.85:(hyper?1.48:1.55));
+   const cabinH=bus?1.35:(suv?.82:(hyper?.52:.78));
+   const cabinD=bus?3.8:(suv?2.35:(hyper?1.7:1.9));
+   part(cabinW,cabinH,cabinD,0,(bus?2.0:(suv?1.4:(hyper?1.16:1.38))),-.12,glass);
+   if(hyper){part(1.9,.12,.18,0,.84,-length/2+.12,paint);part(1.7,.13,.22,0,.75,length/2-.05,paint);}
+   if(type==='BUGATTI CHIRON'){part(1.5,.12,.18,0,.99,-1.45,metal);part(.12,.55,.2,0,.78,0,metal);}
+   if(type==='LAMBORGHINI'){part(.18,.18,.9,-.98,.95,-.25,paint);part(.18,.18,.9,.98,.95,-.25,paint);}
+   if(type==='FERRARI'){part(1.65,.1,.16,0,.8,-length/2+.05,metal);}
+   if(type==='G-WAGON'){part(1.9,.12,.12,0,1.84,-.95,paint);}
+   if(type==='ROLLS-ROYCE'){part(.55,.55,.12,0,1.0,-length/2-.02,metal);}
+   if(pickup){part(1.8,.55,1.5,0,1.12,1.35,paint);}
+   if(bus){part(2.58,.7,.12,0,1.75,-3.02,glass);}
+   const axleZ=bus?2.15:1.25, wheelR=suv?.43:(hyper?.34:.37);
+   for(const wx of [-1,1])for(const wz of [-axleZ,axleZ]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(wheelR,wheelR,.24,12),rubber);wh.rotation.z=Math.PI/2;wh.position.set(wx*(suv?1.12:.98),wheelR+.05,wz);group.add(wh);wheels.push(wh)}
+   for(const sx of [-.72,.72]){part(.16,.16,.12,sx,.68,-length/2-.03,metal);part(.24,.12,.12,sx,.68,length/2+.03,lamp)}
+ }
+ group.position.set(x,y,z);scene.add(group);return {type,group,wheels,speed:0};
+}
+function buildHumanoid(sex, outfitColor, isGang=false, teamIndex=0){
+ // Lightweight articulated character rig: separate limbs allow a visible walk and combat cycle.
+ const root=new THREE.Group();
+ const skinColors=[0x9b694e,0xb98462,0x704a39,0x875b45];
+ const skin=new THREE.MeshLambertMaterial({color:isGang?skinColors[teamIndex%skinColors.length]:0x986b50});
+ const cloth=new THREE.MeshLambertMaterial({color:outfitColor||0x263c55});
+ const dark=new THREE.MeshLambertMaterial({color:0x17191d});
+ const shoeMat=new THREE.MeshLambertMaterial({color:0x111214});
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.39,.68,4,7),cloth);torso.position.y=1.28;root.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.22,7),skin);neck.position.y=1.83;root.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.29,10,8),skin);head.scale.set(.92,1.08,.9);head.position.y=2.12;root.add(head);
+ // Hair silhouette and gender-specific shape details.
+ const hairMat=new THREE.MeshLambertMaterial({color:sex==='Female'?0x211713:0x171513});
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.30,9,7,0,Math.PI*2,0,Math.PI*.55),hairMat);hair.position.set(0,2.25,-.015);root.add(hair);
+ if(sex==='Female'){
+   const bun=new THREE.Mesh(new THREE.SphereGeometry(.16,7,6),hairMat);bun.position.set(0,2.13,-.25);root.add(bun);
+   const hairBack=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.42,3,5),hairMat);hairBack.position.set(0,1.91,-.23);root.add(hairBack);
+ }
+ // Simple face details, kept low-poly for entry-level phones.
+ const eyeMat=new THREE.MeshBasicMaterial({color:0x171313});
+ for(const x of [-.105,.105]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,5,4),eyeMat);eye.position.set(x,2.15,.255);root.add(eye)}
+ const hip=new THREE.Group();hip.position.y=.91;root.add(hip);
+ const legs=[];
+ for(const x of [-.19,.19]){
+   const pivot=new THREE.Group();pivot.position.set(x,0,0);hip.add(pivot);
+   const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.48,3,6),dark);leg.position.y=-.34;pivot.add(leg);
+   const shoe=new THREE.Mesh(new THREE.BoxGeometry(.29,.13,.42),shoeMat);shoe.position.set(0,-.68,.09);pivot.add(shoe);
+   legs.push(pivot);
+ }
+ const arms=[];
+ for(const x of [-.48,.48]){
+   const pivot=new THREE.Group();pivot.position.set(x,1.62,0);root.add(pivot);
+   const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.42,3,6),cloth);upper.position.y=-.27;pivot.add(upper);
+   const fore=new THREE.Group();fore.position.y=-.52;pivot.add(fore);
+   const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.36,3,6),skin);lower.position.y=-.22;fore.add(lower);
+   const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,6,5),skin);hand.position.y=-.43;fore.add(hand);
+   arms.push({pivot,fore,side:x<0?-1:1});
+ }
+ return {root,torso,head,arms,legs,hip,walkPhase:Math.random()*6.28,attack:0,sex};
+}
+function animateRig(rig,dt,moving,combat=false){
+ if(!rig)return;
+ rig.walkPhase+=dt*(moving?9:2.1);
+ const swing=moving?Math.sin(rig.walkPhase)*.62:Math.sin(rig.walkPhase)*.025;
+ rig.legs[0].rotation.x=swing;rig.legs[1].rotation.x=-swing;
+ rig.arms.forEach((a,i)=>{a.pivot.rotation.x=(i===0?-swing:swing)+(combat?-.45:0);a.fore.rotation.x=combat?-.35:0});
+ rig.root.position.y=moving?Math.abs(Math.sin(rig.walkPhase*2))*.045:0;
+ if(rig.attack>0){rig.attack=Math.max(0,rig.attack-dt);const k=rig.attack/.32;rig.arms[1].pivot.rotation.x=-1.25*k;rig.arms[1].pivot.rotation.z=-.18*k;rig.torso.rotation.y=-.12*k;}
+ else rig.torso.rotation.y=0;
+}
+function makeGangMember(x,z,team,index){
+ const color=team==='RIVERS CREW'?0x9a3429:0x263e59;
+ const rig=buildHumanoid('Male',color,true,index);
+ const band=new THREE.Mesh(new THREE.BoxGeometry(.58,.10,.10),new THREE.MeshLambertMaterial({color:team==='RIVERS CREW'?0xd9b65e:0xb9c8d2}));band.position.set(0,1.93,.20);rig.root.add(band);
+ rig.root.position.set(x,0,z);scene.add(rig.root);return {mesh:rig.root,rig,team,hp:100,alive:true,attackAt:0};
+}
+function createGangNPCs(){
+ gangMembers=[];
+ // Two rival crews patrol the edge of the starter district. They become active during a clash event.
+ for(let i=0;i<3;i++){gangMembers.push(makeGangMember(-23+i*3, -28-i*2,'RIVERS CREW',i));gangMembers.push(makeGangMember(25-i*3,-27-i*2,'DOCKSIDE CREW',i+1));}
+}
+function updateGangStats(){const saved=JSON.parse(localStorage.getItem('afterlife_progress')||'{}');gangRep=saved.rep||gangRep;gangCash=saved.cash||gangCash;crewCount=1+gangMembers.filter(n=>n.team==='RIVERS CREW'&&n.alive&&n.isRecruit).length;document.getElementById('gangStats').textContent='REP '+gangRep+' • CASH '+formatNaira(gangCash)+' • CREW '+crewCount;}
+function saveGangProgress(){localStorage.setItem('afterlife_progress',JSON.stringify({rep:gangRep,cash:gangCash,territory:territoryOwned}));updateGangStats();}
+function startMission(index){if(!worldReady||inCar){document.getElementById('hint').textContent='Exit the vehicle before starting a gang mission.';return;}activeMission=index;missionKills=0;clashActive=true;territoryOwned=false;setWanted(Math.max(wantedLevel,1),'Gang clash reported');const names=['PROTECT MILE 1 MARKET','DOCKSIDE SHOWDOWN','TAKE OVER THE BLOCK'];document.getElementById('missionText').textContent=names[index]+' — defeat the Dockside rivals. '+(index===2?'Then hold the marked block.':'');gangMembers.forEach((n,i)=>{n.alive=true;n.hp=100;n.mesh.visible=true;n.mesh.position.set(n.team==='RIVERS CREW'?-18-i*1.5:18+i*1.5,0,-20+(i%3)*3);});document.getElementById('hint').textContent='MISSION STARTED: '+names[index]+'. Clear the rival crew.';updateGangStats();}
+function startGangClash(){startMission(0);}
+function recruitGangMember(){if(!worldReady||inCar)return;const cost=500;if(gangCash<cost){document.getElementById('hint').textContent='Recruitment costs ₦500. Complete a mission to earn cash.';return;}gangCash-=cost;const n=makeGangMember(player.position.x-2,player.position.z-2,'RIVERS CREW',gangMembers.length+3);n.isRecruit=true;gangMembers.push(n);document.getElementById('hint').textContent='New crew member recruited. They will help in gang clashes.';saveGangProgress();}
+function missionComplete(){if(activeMission<0)return;const reward=[250,400,650][activeMission];gangRep+=100;gangCash+=reward;territoryOwned=activeMission===2||territoryOwned;document.getElementById('missionText').textContent='MISSION COMPLETE — +100 REP, +₦'+reward+(territoryOwned?' • BLOCK CONTROLLED':'');document.getElementById('hint').textContent='Mission complete. Your crew reputation has increased.';activeMission=-1;clashActive=false;saveGangProgress();}
+function setWanted(level,reason='Police alerted'){
+ wantedLevel=Math.max(0,Math.min(5,level));lastCrimeAt=performance.now();
+ const stars='★'.repeat(wantedLevel)+'☆'.repeat(5-wantedLevel);
+ document.getElementById('wantedStatus').textContent='WANTED '+stars;
+ if(wantedLevel>0){document.getElementById('hint').textContent=reason+' • Lose the police to clear your wanted level.';ensurePolicePursuit();}
+ else {document.getElementById('hint').textContent='You escaped the police. Wanted level cleared.';policeUnits.forEach(o=>{o.mesh.visible=false;o.active=false});if(policeCar)policeCar.visible=false;}
+}
+function ensurePolicePursuit(){
+ if(!worldReady||!player)return;
+ if(!policeUnits.length){
+  for(let i=0;i<3;i++){
+   const rig=buildHumanoid('Male',0x172d4b,true,i+1);rig.root.position.set(player.position.x+(i-1)*5,0,player.position.z-24-i*3);scene.add(rig.root);
+   const cap=new THREE.Mesh(new THREE.BoxGeometry(.48,.12,.48),new THREE.MeshLambertMaterial({color:0x101d31}));cap.position.y=2.43;rig.root.add(cap);
+   policeUnits.push({mesh:rig.root,rig,active:true,hitAt:0});
+  }
+ }
+ policeUnits.forEach((o,i)=>{o.active=true;o.mesh.visible=true;o.mesh.position.set(player.position.x+(i-1)*7,0,player.position.z-28-i*4)});
+ if(!policeCar){
+  policeCar=createVehicle('POLICE CRUISER',0x182b45,player.position.x,0,player.position.z-40).group;
+  const red=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.28),new THREE.MeshBasicMaterial({color:0xff2525}));red.position.set(-.3,1.5,-.1);policeCar.add(red);
+  const blue=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.28),new THREE.MeshBasicMaterial({color:0x247dff}));blue.position.set(.3,1.5,-.1);policeCar.add(blue);policeLights=[red,blue];scene.add(policeCar);
+ }else policeCar.visible=true;
+}
+function updatePolice(dt){
+ const now=performance.now();
+ if(wantedLevel<=0||!player)return;
+ if(policeCar&&policeCar.visible){const dir=player.position.clone().sub(policeCar.position);dir.y=0;const d=dir.length();if(d>5){dir.normalize();policeCar.position.addScaledVector(dir,dt*(5+wantedLevel*1.4));policeCar.rotation.y=Math.atan2(dir.x,dir.z)}policeLights.forEach((l,i)=>l.material.color.setHex(Math.floor(now/180)%2===(i%2)?0xff2525:0x247dff));}
+ policeUnits.forEach(o=>{if(!o.active)return;const dir=player.position.clone().sub(o.mesh.position);dir.y=0;const d=dir.length();if(d>1.8){dir.normalize();o.mesh.position.addScaledVector(dir,dt*(2.5+wantedLevel*.45));o.mesh.rotation.y=Math.atan2(dir.x,dir.z);animateRig(o.rig,dt,true,false)}else if(now-o.hitAt>1200){o.hitAt=now;lastPoliceHit=now;playerHealth=Math.max(0,playerHealth-7);document.getElementById('hint').textContent='Police are trying to arrest you! Escape the officers.';}
+ });
+ if(now-lastCrimeAt>22000){const nearest=policeUnits.reduce((m,o)=>o.active?Math.min(m,o.mesh.position.distanceTo(player.position)):m,1e9);if(nearest>38){setWanted(wantedLevel-1,'You are getting away');}}
+ if(playerHealth<=0){playerHealth=100;player.position.set(0,0,7);if(inCar){inCar=false;player.visible=true;document.getElementById('vehicleStatus').style.display='none';document.getElementById('vehicleBtn').textContent='ENTER VEHICLE'}setWanted(0,'You were arrested and released at the station');}
+}
+function updateCombat(dt){
+ const now=performance.now();
+ updatePolice(dt);
+ gangMembers.forEach(n=>{if(!n.alive)return;let target=null,best=1e9;
+ if(clashActive){for(const other of gangMembers){if(!other.alive||other.team===n.team)continue;let d=n.mesh.position.distanceTo(other.mesh.position);if(d<best){best=d;target=other;}}}
+ if(clashActive&&target){let dir=target.mesh.position.clone().sub(n.mesh.position);dir.y=0;if(best>2.2){dir.normalize();n.mesh.position.addScaledVector(dir,dt*1.5);n.mesh.rotation.y=Math.atan2(dir.x,dir.z);animateRig(n.rig,dt,true,true)}else if(now-n.attackAt>850){n.attackAt=now;n.rig.attack=.32;target.hp-=12;hitEffect(target.mesh.position,0xffa45c);if(target.hp<=0){target.alive=false;target.mesh.visible=false;}}else animateRig(n.rig,dt,false,true)}else animateRig(n.rig,dt,false,false);
+ });
+ if(clashActive&&activeMission>=0){const rivals=gangMembers.filter(n=>n.alive&&n.team==='DOCKSIDE CREW');if(rivals.length===0)missionComplete();}else if(clashActive){const alive=gangMembers.filter(n=>n.alive);if(alive.length<=1){clashActive=false;document.getElementById('hint').textContent='Clash finished. The surviving crew controls this block.';}}
+ tracers=tracers.filter(t=>{t.life-=dt;t.line.material.opacity=Math.max(0,t.life/.12);if(t.life<=0){scene.remove(t.line);return false}return true});
+ if(damageFlash>0){damageFlash-=dt;}
+ document.getElementById('combatStatus').textContent='HEALTH '+Math.max(0,Math.round(playerHealth))+' • AMMO '+ammo+(clashActive?' • CLASH ACTIVE':'');document.getElementById('wantedStatus').textContent='WANTED '+'★'.repeat(wantedLevel)+'☆'.repeat(5-wantedLevel);
+}
+function hitEffect(pos,color){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,6,5),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));m.position.copy(pos);m.position.y+=1.1;scene.add(m);setTimeout(()=>scene.remove(m),110);}
+function fireWeapon(){if(!worldReady||inCar||playerHealth<=0)return;const now=performance.now();if(now-lastShot<220)return;lastShot=now;setWanted(Math.max(wantedLevel,1),'Gunfire reported');if(ammo<=0){document.getElementById('hint').textContent='Magazine empty • Reload';return}ammo--;const origin=player.position.clone();origin.y=1.35;const forward=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));const end=origin.clone().add(forward.clone().multiplyScalar(34));let target=null,best=36;
+ for(const n of gangMembers){if(!n.alive)continue;const to=n.mesh.position.clone().sub(player.position);to.y=0;const d=to.length(),dot=to.normalize().dot(forward);if(dot>.88&&d<best){best=d;target=n}}
+ if(target){target.hp-=34;hitEffect(target.mesh.position,0xffd08a);if(target.hp<=0){target.alive=false;target.mesh.visible=false;if(target.team==='DOCKSIDE CREW'&&activeMission>=0)missionKills++;document.getElementById('hint').textContent='Rival crew member down.'}}
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([origin,end]),new THREE.LineBasicMaterial({color:0xffd28a,transparent:true,opacity:.95}));scene.add(line);tracers.push({line,life:.12});hitEffect(origin,0xffa24a);
+}
+function meleeAttack(){if(!worldReady||inCar)return;const now=performance.now();if(now-lastPunch<500)return;lastPunch=now;let target=null,best=3.2;for(const n of gangMembers){if(!n.alive)continue;let d=player.position.distanceTo(n.mesh.position);if(d<best){best=d;target=n}}if(target){setWanted(Math.max(wantedLevel,1),'Assault reported');target.hp-=38;hitEffect(target.mesh.position,0xff9b64);if(target.hp<=0){target.alive=false;target.mesh.visible=false;if(target.team==='DOCKSIDE CREW'&&activeMission>=0)missionKills++}document.getElementById('hint').textContent='You landed a hit • combat animation triggered.'}else document.getElementById('hint').textContent='Move closer to an opponent to fight.'}
+function reloadWeapon(){ammo=30;document.getElementById('hint').textContent='Reloaded • 30 rounds ready';}
+
+// Social life: persistent friendships and relationship milestones for the current city.
+let socialTab='people';
+function getSocialData(){try{return JSON.parse(localStorage.getItem('afterlife_social')||'{}')}catch(e){return {}}}
+function saveSocialData(d){localStorage.setItem('afterlife_social',JSON.stringify(d))}
+function socialKey(name){const c=JSON.parse(localStorage.getItem('afterlife_character')||'{}');return (c.city||'City')+'::'+name}
+function socialRecord(name){const d=getSocialData(),k=socialKey(name);if(!d[k])d[k]={affinity:0,friend:false,dating:false,hungOut:0,chats:0};return d[k]}
+function openSocial(){if(!worldReady){document.getElementById('hint').textContent='Enter the city before opening Social Life.';return;}renderSocial('people');show('socialScreen')}
+function closeSocial(){document.getElementById('socialScreen').classList.add('hidden')}
+function renderSocial(tab='people'){socialTab=tab;['socialPeopleTab','socialFamilyTab','socialFriendsTab'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',i===(tab==='people'?0:tab==='family'?1:2)));document.getElementById('socialBalance').textContent='WALLET: '+formatNaira(gangCash);const grid=document.getElementById('socialGrid');grid.innerHTML='';const data=getSocialData();if(tab==='family'){[{name:'Mum',desc:'Family • Call home and check in'},{name:'Dad',desc:'Family • Ask for advice'}].forEach((x,i)=>{const c=document.createElement('div');c.className='socialCard';c.innerHTML=`<div style="font-size:26px">${i?'👨':'👩'}</div><strong>${x.name}</strong><small>${x.desc}</small><button onclick="familyCall('${x.name}')">CALL ${x.name.toUpperCase()}</button><button onclick="familyVisit('${x.name}')">SEND A MESSAGE</button>`;grid.appendChild(c)});return;}const people=(cityPedestrians||[]).map(x=>x.name);const chosen=people.filter(n=>tab==='people'||(data[socialKey(n)]&&data[socialKey(n)].friend));if(!chosen.length){grid.innerHTML='<div class="dealerEmpty">No friends yet. Meet residents around the city and build connections.</div>';return;}chosen.forEach(name=>{const r=socialRecord(name);const card=document.createElement('div');card.className='socialCard';const label=r.dating?'Dating':r.friend?'Friend':r.affinity>=30?'Getting closer':'Acquaintance';card.innerHTML=`<div style="font-size:24px">${r.dating?'❤️':'🤝'}</div><strong>${name}</strong><small>${label} • Connection ${r.affinity}/100<br>Hangouts: ${r.hungOut||0} • Chats: ${r.chats||0}</small><button onclick="socialChat('${name}')">💬 TALK</button><button onclick="socialGift('${name}')">🎁 GIVE GIFT · ₦1,000</button><button onclick="socialHangout('${name}')">☕ INVITE TO HANG OUT</button>${r.affinity>=75&&!r.dating?`<button onclick="socialAskDate('${name}')">❤ ASK ON A DATE</button>`:''}`;grid.appendChild(card)});}
+function socialChat(name){const r=socialRecord(name);r.affinity=Math.min(100,r.affinity+8);r.chats++;const d=getSocialData();d[socialKey(name)]=r;if(r.affinity>=30)r.friend=true;saveSocialData(d);document.getElementById('socialMessage').textContent=name+': “Good seeing you. It is nice having someone to talk to around here.” Your connection improved.';renderSocial(socialTab);}
+function socialGift(name){if(gangCash<1000){document.getElementById('socialMessage').textContent='You need ₦1,000 to buy a small gift.';return;}gangCash-=1000;saveGangProgress();const r=socialRecord(name);r.affinity=Math.min(100,r.affinity+18);const d=getSocialData();d[socialKey(name)]=r;if(r.affinity>=30)r.friend=true;saveSocialData(d);renderSocial(socialTab);document.getElementById('socialMessage').textContent='You gave '+name+' a thoughtful gift. They appreciated it.';}
+function socialHangout(name){const r=socialRecord(name);r.affinity=Math.min(100,r.affinity+15);r.hungOut++;const d=getSocialData();d[socialKey(name)]=r;if(r.affinity>=30)r.friend=true;saveSocialData(d);renderSocial(socialTab);document.getElementById('socialMessage').textContent='You spent some time with '+name+' at a local spot. Your bond is stronger.';}
+function socialAskDate(name){const r=socialRecord(name);if(r.affinity<75){document.getElementById('socialMessage').textContent='Get to know '+name+' better first.';return;}r.dating=true;r.friend=true;const d=getSocialData();d[socialKey(name)]=r;saveSocialData(d);renderSocial(socialTab);document.getElementById('socialMessage').textContent=name+' agreed to go on a date. Your relationship has begun.';}
+function familyCall(name){document.getElementById('socialMessage').textContent='You called '+name+'. “Take care of yourself and remember where you came from.”';gangRep+=2;saveGangProgress();}
+function familyVisit(name){document.getElementById('socialMessage').textContent='You sent '+name+' a message. “Just checking in. I hope everyone is doing well.”';gangRep+=1;saveGangProgress();}
+
+// Online multiplayer client. Real-time sync requires the separate SILE-DEV WebSocket server.
+let mpSocket=null,mpConnected=false,mpPlayerId=null,mpRemotePlayers=new Map(),mpLastSend=0,mpChatLast=0;
+function mpSavedName(){return localStorage.getItem('afterlife_mp_name')||''}
+function mpSavedUrl(){return localStorage.getItem('afterlife_mp_url')||''}
+function openMultiplayer(){if(!worldReady){document.getElementById('hint').textContent='Enter the city before opening Online Multiplayer.';return;}document.getElementById('mpName').value=mpSavedName();document.getElementById('mpServer').value=mpSavedUrl();renderMPPlayers();show('multiplayerScreen')}
+function closeMultiplayer(){document.getElementById('multiplayerScreen').classList.add('hidden')}
+function mpStatus(message,online=false){const el=document.getElementById('mpStatus');if(!el)return;el.textContent=(online?'ONLINE • ':'OFFLINE • ')+message;el.className=online?'mpOnline':'mpOffline'}
+function mpSend(obj){if(mpSocket&&mpSocket.readyState===WebSocket.OPEN)mpSocket.send(JSON.stringify(obj));}
+function connectMultiplayer(){
+ if(!worldReady){mpStatus('Enter the city first.');return;}
+ const name=(document.getElementById('mpName').value||'').trim().replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,18);
+ const url=(document.getElementById('mpServer').value||'').trim();
+ if(name.length<2){mpStatus('Choose a display name with at least 2 characters.');return;}
+ if(!/^wss?:\/\//i.test(url)){mpStatus('Enter a valid ws:// or wss:// server address. Hosted HTTPS games need wss://.');return;}
+ if(mpSocket)disconnectMultiplayer();
+ localStorage.setItem('afterlife_mp_name',name);localStorage.setItem('afterlife_mp_url',url);
+ try{mpSocket=new WebSocket(url);}catch(e){mpStatus('Could not open the server connection. Check the address.');return;}
+ mpStatus('Connecting to multiplayer server…');
+ mpSocket.onopen=()=>{mpConnected=true;const c=JSON.parse(localStorage.getItem('afterlife_character')||'{}');const p=inCar&&car?car.position:player.position;mpSend({type:'join',name,country:c.country||'Unknown',city:c.city||'Unknown',gender:c.gender||'Male',outfit:c.outfit||'Starter',color:c.color||0x777777,position:{x:p.x,z:p.z,rotation:player.rotation.y}});mpStatus('Connected • joining '+(c.city||'your city')+'…',true);};
+ mpSocket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return;}handleMPMessage(m);};
+ mpSocket.onerror=()=>mpStatus('Connection error. Check that your server is deployed and reachable.');
+ mpSocket.onclose=()=>{mpConnected=false;mpPlayerId=null;mpRemotePlayers.forEach(v=>scene&&scene.remove(v.group));mpRemotePlayers.clear();renderMPPlayers();mpStatus('Disconnected.');};
+}
+function disconnectMultiplayer(){if(mpSocket){try{mpSocket.close()}catch(e){}mpSocket=null;}mpConnected=false;mpRemotePlayers.forEach(v=>scene&&scene.remove(v.group));mpRemotePlayers.clear();renderMPPlayers();mpStatus('Disconnected.');}
+function handleMPMessage(m){
+ if(m.type==='welcome'){mpPlayerId=m.id;mpStatus('Connected to '+m.city+', '+m.country+'.',true);return;}
+ if(m.type==='room-state'){(m.players||[]).forEach(p=>{if(p.id!==mpPlayerId)upsertRemotePlayer(p)});renderMPPlayers();return;}
+ if(m.type==='player-joined'){if(m.player&&m.player.id!==mpPlayerId)upsertRemotePlayer(m.player);renderMPPlayers();appendMPChat((m.player?.name||'A player')+' joined the city.','system');return;}
+ if(m.type==='player-moved'){if(m.player&&m.player.id!==mpPlayerId)upsertRemotePlayer(m.player);return;}
+ if(m.type==='player-left'){removeRemotePlayer(m.id);renderMPPlayers();appendMPChat((m.name||'A player')+' left the city.','system');return;}
+ if(m.type==='chat'){appendMPChat((m.name||'Player')+': '+m.text);return;}
+ if(m.type==='crew-update'){document.getElementById('mpCrewStatus').textContent=m.message||'Crew updated.';if(m.code)document.getElementById('mpCrewStatus').textContent+=' • INVITE CODE: '+m.code;return;}
+ if(m.type==='error'){mpStatus(m.message||'Server error.');}
+}
+function makeRemotePlayer(p){const group=new THREE.Group();const color=new THREE.MeshLambertMaterial({color:Number(p.color)||0x64758a});const skin=new THREE.MeshLambertMaterial({color:0xb98565});const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,3,6),color);body.position.y=1.05;group.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),skin);head.position.y=1.72;group.add(head);const legsMat=new THREE.MeshLambertMaterial({color:0x252a32});for(let side of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.16,.55,.18),legsMat);leg.position.set(side*.13,.38,0);group.add(leg);}const canvas=document.createElement('canvas');canvas.width=256;canvas.height=64;const ctx=canvas.getContext('2d');ctx.fillStyle='rgba(5,7,10,.78)';ctx.fillRect(0,0,256,64);ctx.fillStyle='#f0d18c';ctx.font='bold 25px Arial';ctx.textAlign='center';ctx.fillText(String(p.name||'PLAYER').slice(0,18),128,41);const tex=new THREE.CanvasTexture(canvas);const label=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));label.scale.set(3.3,.82,1);label.position.y=2.35;group.add(label);group.position.set(Number(p.position?.x)||0,0,Number(p.position?.z)||0);scene.add(group);return {group,target:{x:group.position.x,z:group.position.z,rotation:Number(p.position?.rotation)||0},name:p.name||'PLAYER',gender:p.gender||'Male'};}
+function upsertRemotePlayer(p){if(!scene||!p||!p.id)return;let r=mpRemotePlayers.get(p.id);if(!r){r=makeRemotePlayer(p);mpRemotePlayers.set(p.id,r);}r.target.x=Number(p.position?.x)||0;r.target.z=Number(p.position?.z)||0;r.target.rotation=Number(p.position?.rotation)||0;r.name=p.name||r.name;}
+function removeRemotePlayer(id){const r=mpRemotePlayers.get(id);if(r&&scene)scene.remove(r.group);mpRemotePlayers.delete(id);}
+function updateRemotePlayers(dt){for(const r of mpRemotePlayers.values()){r.group.position.x+=(r.target.x-r.group.position.x)*Math.min(1,dt*10);r.group.position.z+=(r.target.z-r.group.position.z)*Math.min(1,dt*10);r.group.rotation.y=r.target.rotation;}}
+function renderMPPlayers(){const el=document.getElementById('mpPlayers');if(!el)return;const list=[...mpRemotePlayers.values()];el.innerHTML=mpConnected?'<div class="mpOnline">YOU • '+(mpSavedName()||'PLAYER')+'</div>':'';if(!list.length){el.innerHTML+=(mpConnected?'No other players in this city yet.':'No players connected.');return;}list.forEach(p=>{const row=document.createElement('div');row.textContent='● '+p.name+' • '+p.gender;el.appendChild(row);});}
+function appendMPChat(text,kind='normal'){const el=document.getElementById('mpChatLog');if(!el)return;const line=document.createElement('div');line.textContent=text;if(kind==='system')line.style.color='#d7b66b';el.appendChild(line);while(el.children.length>40)el.removeChild(el.firstChild);el.scrollTop=el.scrollHeight;}
+function sendMPChat(){if(!mpConnected){appendMPChat('Connect to a server before chatting.','system');return;}const input=document.getElementById('mpChatInput');const text=(input.value||'').trim().slice(0,160);if(!text)return;mpSend({type:'chat',text});input.value='';}
+function createOnlineCrew(){if(!mpConnected){mpStatus('Connect before creating a crew.');return;}mpSend({type:'crew-create'});}
+function joinOnlineCrew(){if(!mpConnected){mpStatus('Connect before joining a crew.');return;}const code=(document.getElementById('mpCrewCode').value||'').trim().toUpperCase();if(!code){document.getElementById('mpCrewStatus').textContent='Enter a crew invite code.';return;}mpSend({type:'crew-join',code});}
+function leaveOnlineCrew(){mpSend({type:'crew-leave'});}
+function sendMPPosition(){if(!mpConnected||!player||!mpSocket||mpSocket.readyState!==WebSocket.OPEN)return;const now=performance.now();if(now-mpLastSend<100)return;mpLastSend=now;const p=inCar&&car?car.position:player.position;mpSend({type:'position',position:{x:p.x,z:p.z,rotation:player.rotation.y}});}
+
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function animate(){if(!worldReady)return;requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);const statEl=document.getElementById('simStats');if(statEl)statEl.textContent='HP '+Math.max(0,Math.round(playerHealth))+'  |  ₦'+Math.max(0,gangCash).toLocaleString('en-NG');updateCombat(dt);updateCityLife(dt);updateRemotePlayers(dt);sendMPPosition();
+ let dx=0,dz=0;if(held.forward||held.up)dz-=1;if(held.back||held.down)dz+=1;if(held.left)dx-=1;if(held.right)dx+=1;
+ if(inCar){let throttle=dz;playerSpeed+=(throttle*18*dt);playerSpeed*=.985;playerSpeed=Math.max(-8,Math.min(23,playerSpeed));car.rotation.y+=dx*1.8*dt*(.4+Math.abs(playerSpeed)/18);car.translateZ(-playerSpeed*dt);const v=vehicles.find(v=>v.group===car);let boundaryHit=false;if(car.position.x>105||car.position.x< -105||car.position.z>105||car.position.z< -105){boundaryHit=true;car.position.x=Math.max(-105,Math.min(105,car.position.x));car.position.z=Math.max(-105,Math.min(105,car.position.z));playerSpeed*=-.28;}if(v){v.speed=playerSpeed;if(boundaryHit&&Math.abs(playerSpeed)>5)damageVehicle(v,Math.min(16,Math.round(Math.abs(playerSpeed)*.55)),'Roadside impact');for(const traffic of cityTraffic){if(Math.abs(playerSpeed)>5&&car.position.distanceTo(traffic.group.position)<3.2){damageVehicle(v,Math.min(14,Math.max(4,Math.round(Math.abs(playerSpeed)*.45))),'Traffic collision');playerSpeed*=-.22;break;}}document.getElementById('vehicleStatus').textContent=v.type+' • '+Math.round(Math.abs(playerSpeed)*5)+' KM/H • '+vehicleConditionLabel(v);v.wheels.forEach(w=>{w.rotation.x+=playerSpeed*dt*1.5});}}
+ else if(player){let len=Math.hypot(dx,dz)||1;if(dx||dz){player.position.x+=dx/len*(sprintHeld?11:7)*dt;player.position.z+=dz/len*(sprintHeld?11:7)*dt;player.rotation.y=Math.atan2(dx,dz)}if(interiorMode){if(phInteriorMode){player.position.x=Math.max(332,Math.min(348,player.position.x));player.position.z=Math.max(333,Math.min(347,player.position.z));}else{player.position.x=Math.max(292,Math.min(308,player.position.x));player.position.z=Math.max(293,Math.min(307,player.position.z));}}else{player.position.x=Math.max(-105,Math.min(105,player.position.x));player.position.z=Math.max(-105,Math.min(105,player.position.z));}animateRig(playerRig,dt,!!(dx||dz),clashActive)}
+ let target=inCar?car:player;let offset=interiorMode?new THREE.Vector3(0,5,8):(thirdPerson?new THREE.Vector3(0,7,12):new THREE.Vector3(0,2,1));
+ let desired=target.position.clone().add(offset);camera.position.lerp(desired,.09);camera.lookAt(target.position.clone().add(new THREE.Vector3(0,1,0)));
+ renderer.render(scene,camera);
+}
+function toggleVehicle(){
+ if(!worldReady)return;
+ const status=document.getElementById('vehicleStatus');
+ if(!inCar){let nearest=null,best=7;for(const v of vehicles){if(!v.owned)continue;const d=player.position.distanceTo(v.group.position);if(d<best){best=d;nearest=v}}
+   if(nearest){car=nearest.group;inCar=true;player.visible=false;playerSpeed=0;document.getElementById('vehicleBtn').textContent='EXIT VEHICLE';status.style.display='block';document.getElementById('hint').textContent='Driving '+nearest.type+' • '+vehicleConditionLabel(nearest)+' • impacts can damage your vehicle';}
+   else document.getElementById('hint').textContent='Move closer to a parked vehicle to enter it.';
+ }else{inCar=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(2,0,0));playerSpeed=0;document.getElementById('vehicleBtn').textContent='ENTER VEHICLE';status.style.display='none';document.getElementById('hint').textContent='Vehicle parked • Explore the city on foot.'}
+}
+function toggleCamera(){thirdPerson=!thirdPerson;document.getElementById('hint').textContent=thirdPerson?'Third-person camera':'Close camera'}
+function bindControls(){document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;let on=e=>{e.preventDefault();held[k]=true},off=e=>{e.preventDefault();held[k]=false};b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))});document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();meleeAttack()}if(e.key.toLowerCase()==='f')fireWeapon();if(e.key.toLowerCase()==='r')reloadWeapon();let m={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(m)held[m]=true});document.addEventListener('keyup',e=>{let m={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(m)held[m]=false})}
+bindControls();
+let progress=0;let timer=setInterval(()=>{progress=Math.min(100,progress+5);document.getElementById('loadBar').style.width=progress+'%';document.getElementById('loadLabel').textContent='LOADING WORLD '+progress+'%';if(progress>=100){clearInterval(timer);document.getElementById('splash').classList.add('hidden');show('genderScreen')}},1000);
+
+// Landscape mobile controls and compact radar.
+(function(){
+ const hud=document.getElementById('hud');
+ const menu=document.getElementById('menuToggle');
+ if(menu)menu.addEventListener('click',()=>hud.classList.toggle('menu-open'));
+ const sprint=document.getElementById('sprintBtn');
+ if(sprint){
+  const on=()=>{sprintHeld=true;sprint.style.background='#8b6b2e';};
+  const off=()=>{sprintHeld=false;sprint.style.background='';};
+  sprint.addEventListener('pointerdown',e=>{e.preventDefault();on();});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>sprint.addEventListener(ev,off));
+ }
+ const map=document.getElementById('miniMap'),ctx=map&&map.getContext('2d');
+ function drawRadar(){
+  if(!ctx)return;
+  const w=map.width,h=map.height,c=w/2;
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#17191b';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#555b5d';ctx.lineWidth=9;
+  for(let x=18;x<w;x+=38){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=18;y<h;y+=38){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  ctx.strokeStyle='#858585';ctx.lineWidth=2;
+  for(let x=18;x<w;x+=38){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=18;y<h;y+=38){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  ctx.fillStyle='#a9e95b';ctx.beginPath();ctx.arc(c,c,6,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.translate(c,c);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-8,9);ctx.lineTo(0,5);ctx.lineTo(8,9);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.strokeStyle='#aaa';ctx.lineWidth=4;ctx.beginPath();ctx.arc(c,c,c-4,0,Math.PI*2);ctx.stroke();
+  requestAnimationFrame(drawRadar);
+ }
+ drawRadar();
+ const originalUpdateGangStats=window.updateGangStats;
+})();
+</script>
+</body></html>
