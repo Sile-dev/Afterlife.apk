@@ -1,31 +1,52 @@
-# AFTERLIFE — Browser Game
+# AFTERLIFE — Godot Android Prototype
 
-This is a browser-first, offline single-player prototype. It is plain HTML, CSS and JavaScript: no APK, no Android build, no server, no external libraries.
+**Current source milestone:** v3.0.0 — Friends & Personal Stories  
+**Studio:** SILE-DEV  
+**Tagline:** Your city. Your rules. Your story.
 
-## Publish on GitHub Pages
-1. Create a new repository named `AFTERLIFE`.
-2. Extract this ZIP.
-3. Upload all contents (including `index.html`, `game.js`, `style.css`, `manifest.webmanifest`, and `.github`) directly into the repository root.
-4. Commit to the `main` branch.
-5. In GitHub, open **Settings → Pages**.
-6. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then Save.
-7. Wait for GitHub Pages to publish. Open the Pages URL on a phone or computer.
+## Project direction
+- Landscape Android gameplay.
+- Offline, single-player only. Online multiplayer is postponed until explicitly requested.
+- Port Harcourt is the first priority city.
+- Lightweight procedural assets are used while the project is in its blockout/prototype stage.
 
-## Landscape / slant-device request
-The game layout and manifest request landscape orientation. On supported mobile browsers, pressing **ENTER THE CITY** also requests fullscreen and calls the Screen Orientation API to lock landscape. Browsers and operating systems may refuse orientation locking; if that happens, rotate the phone manually. The game shows a rotate-device prompt while the phone is in portrait mode.
+## v2.7.0 additions
+- Rival faction proximity tracking.
+- Rival-crew spotted encounter notification when a faction member enters nearby rival territory.
+- Encounter cooldown to prevent repeated notifications.
+- Existing patrol, territory warning, and threat-response behaviour retained.
 
-## Controls
-- Desktop: WASD or arrow keys to move, E to interact, Space to attack.
-- Mobile: drag the virtual joystick on the left; use INTERACT and ATTACK on the right.
-- Save: SAVE button stores progress locally in that browser/device.
+## Open in Godot
+Open `project.godot` in Godot 4.x. The project has not yet been validated in the Godot editor or on Android hardware. It is source code, not an exported APK.
 
-## Included
-- Canvas-based open-city map with roads, buildings, parked cars and gang contacts.
-- Four gangs with progression and reward tasks.
-- Player movement, cash and health HUD.
-- Local browser save using localStorage.
-- Responsive landscape-first interface.
-- No multiplayer and no online gameplay.
+## v2.8.0 additions
+- Story Missions board available from the gameplay HUD.
+- Five Port Harcourt chapter missions with gold-marker objectives and in-game rewards.
+- Recorded narrative choices and completed-mission flags.
+- Story progress is included in the existing offline save file.
+- See `docs/PHASE_23_STORY_EXPANSION.md` for scope and prototype limitations.
 
-## Honest scope note
-This is a playable starter game, not a finished GTA-scale 3D game. It currently uses a top-down 2D city view and simple placeholder interactions. Story missions, dialogue, character animations, driving, combat systems, detailed art and sound still need to be built.
+## v2.9.0 — Relationships & Social Life
+Adds an offline phone contacts screen, resident conversations, relationship scores, milestone dialogue, a repeat-talk cooldown, and local save/load persistence for relationship progress. See `docs/PHASE_24_RELATIONSHIPS_AND_SOCIAL_LIFE.md`.
+
+
+## v3.0.0 — Friends & Personal Stories
+- Invite trusted contacts to hang out; they follow the player in the city prototype.
+- End hangouts from the phone contacts screen.
+- Unlock one-time personal story scenes at 60 relationship points.
+- Persist companion selection and story completion in the offline save.
+- See `docs/PHASE_25_FRIENDS_AND_PERSONAL_STORIES.md` for details and limitations.
+
+## v3.1.0 — Offline Phone Messaging
+- Added chat screens for all four social contacts.
+- Added three quick-message choices with scripted replies.
+- Messaging adds a small relationship bonus and keeps the latest 12 entries per contact.
+- Chat history is saved locally and works without internet access.
+- See `docs/PHASE_26_OFFLINE_PHONE_MESSAGING.md` for prototype limitations.
+
+## v3.2.0 — Offline Phone Calls
+Added text-based offline calls for all four social contacts, relationship-aware greetings, selectable conversation topics, recent call history, and local save/load support. Calls are scripted in-game scenes, not real phone or voice calls. Runtime testing in Godot is still required.
+
+## Android test APK
+
+A GitHub Actions workflow is included at `.github/workflows/android-apk.yml` to export a debug APK using Godot 4.3.0. See `ANDROID_CLOUD_BUILD_GUIDE.md` for phone-only instructions. No APK has been built or runtime-tested yet.
